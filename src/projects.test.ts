@@ -13,6 +13,7 @@ function makeApi(
   const calls = {
     getAll: vi.fn().mockResolvedValue([]),
     getById: vi.fn().mockResolvedValue(current),
+    create: vi.fn().mockResolvedValue({ id: 'p2' }),
     update: vi.fn().mockResolvedValue({ id: 'p1' }),
     delete: vi.fn().mockResolvedValue({ id: 'p1' }),
   };
@@ -20,6 +21,7 @@ function makeApi(
     project: {
       getAll: { query: calls.getAll },
       getById: { query: calls.getById },
+      create: { mutate: calls.create },
       update: { mutate: calls.update },
       delete: { mutate: calls.delete },
     },
@@ -154,5 +156,42 @@ describe('ProjectsApi.delete', () => {
     await api.delete('p1');
 
     expect(calls.delete).toHaveBeenCalledWith({ id: 'p1' });
+  });
+});
+
+describe('ProjectsApi.create', () => {
+  // The server requires status and priority on every create; a caller who
+  // only names the project gets the same defaults the app's form uses.
+  it('defaults status to ACTIVE and priority to NONE', async () => {
+    const { api, calls } = makeApi();
+
+    await api.create({ name: 'New project', workspaceId: 'ws1' });
+
+    expect(calls.create).toHaveBeenCalledWith({
+      name: 'New project',
+      workspaceId: 'ws1',
+      status: 'ACTIVE',
+      priority: 'NONE',
+    });
+  });
+
+  it('passes explicit status, priority and links through', async () => {
+    const { api, calls } = makeApi();
+
+    await api.create({
+      name: 'New project',
+      status: 'ON_HOLD',
+      priority: 'HIGH',
+      productId: 'prod1',
+      goalIds: ['12'],
+    });
+
+    expect(calls.create).toHaveBeenCalledWith({
+      name: 'New project',
+      status: 'ON_HOLD',
+      priority: 'HIGH',
+      productId: 'prod1',
+      goalIds: ['12'],
+    });
   });
 });

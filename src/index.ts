@@ -168,7 +168,7 @@ export type {
   ProjectStatus,
   ProjectsListOutput,
 } from './types/project.js';
-export type { ProjectUpdateInput, ProjectsListOptions } from './projects.js';
+export type { ProjectCreateInput, ProjectUpdateInput, ProjectsListOptions } from './projects.js';
 export type {
   Workspace,
   WorkspaceMember,
