@@ -42,6 +42,30 @@ export interface ViewAddInput {
   view?: Partial<DatabaseViewSettings>;
 }
 
+/** Fields of one view to change; the rest keep their value. */
+export interface ViewPatch {
+  name?: string;
+  layout?: DatabaseView['layout'];
+  /** `null` clears the sort. */
+  sort?: DatabaseViewSettings['sort'] | null;
+  filters?: DatabaseViewSettings['filters'];
+  hiddenPropertyIds?: string[];
+  propertyOrder?: string[];
+  columnWidths?: Record<string, number>;
+}
+
+export interface ViewUpdateInput {
+  /** The database. */
+  id: string;
+  viewId: string;
+  patch: ViewPatch;
+}
+
+export interface ViewUpdateResult {
+  view: DatabaseView;
+  database: Database;
+}
+
 export interface ViewAddResult {
   view: DatabaseView;
   /** The marker for a block showing this view: `<!-- database:<id> view:<viewId> -->`. */
@@ -261,5 +285,23 @@ export class DatabaseViewsApi {
   /** Add a named view, last. Returns it and the marker for a block that shows it. */
   async add(input: ViewAddInput): Promise<ViewAddResult> {
     return await this.client.database.addView.mutate(input) as ViewAddResult;
+  }
+
+  /** Rename one view or change its settings; fields left out keep their value. Other views are untouched. */
+  async update(input: ViewUpdateInput): Promise<ViewUpdateResult> {
+    return await this.client.database.updateView.mutate(input as unknown as { id: string; viewId: string; patch: Record<string, unknown> }) as ViewUpdateResult;
+  }
+
+  /**
+   * Remove a view. A block showing it shows the first view from then on.
+   * The last view cannot be removed.
+   */
+  async remove(databaseId: string, viewId: string): Promise<Database> {
+    return await this.client.database.removeView.mutate({ id: databaseId, viewId }) as Database;
+  }
+
+  /** Set the view order; `viewIds` must name every view exactly once. The first is the default. */
+  async reorder(databaseId: string, viewIds: string[]): Promise<Database> {
+    return await this.client.database.reorderViews.mutate({ id: databaseId, viewIds }) as Database;
   }
 }

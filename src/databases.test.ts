@@ -18,6 +18,9 @@ function makeClient() {
   const commitCsv = vi.fn().mockResolvedValue({ created: [], skipped: [] });
   const updateRow = vi.fn().mockResolvedValue({ id: 'r1', values: {} });
   const deleteRow = vi.fn().mockResolvedValue({ id: 'r1', databaseId: 'db1' });
+  const updateView = vi.fn().mockResolvedValue({ view: { id: 'v2' }, database: { id: 'db1' } });
+  const removeView = vi.fn().mockResolvedValue({ id: 'db1' });
+  const reorderViews = vi.fn().mockResolvedValue({ id: 'db1' });
   const addView = vi.fn().mockResolvedValue({ view: { id: 'v2' }, marker: '<!-- database:db1 view:v2 -->', database: { id: 'db1' } });
   const client = {
     database: {
@@ -37,6 +40,9 @@ function makeClient() {
       updateRow: { mutate: updateRow },
       deleteRow: { mutate: deleteRow },
       addView: { mutate: addView },
+      updateView: { mutate: updateView },
+      removeView: { mutate: removeView },
+      reorderViews: { mutate: reorderViews },
     },
   } as unknown as TrpcClient;
   return {
@@ -57,6 +63,9 @@ function makeClient() {
     updateRow,
     deleteRow,
     addView,
+    updateView,
+    removeView,
+    reorderViews,
   };
 }
 
@@ -178,5 +187,18 @@ describe('DatabasesApi — named views', () => {
     const { client, listRows } = makeClient();
     await new DatabasesApi(client).listRows('db1', { viewId: 'v2', limit: 10 });
     expect(listRows).toHaveBeenCalledWith({ id: 'db1', viewId: 'v2', limit: 10 });
+  });
+});
+
+describe('DatabasesApi — changing views', () => {
+  it('views.update sends the patch for one view; remove and reorder name the database and views', async () => {
+    const { client, updateView, removeView, reorderViews } = makeClient();
+    const api = new DatabasesApi(client);
+    await api.views.update({ id: 'db1', viewId: 'v2', patch: { name: 'Sinks', sort: null } });
+    expect(updateView).toHaveBeenCalledWith({ id: 'db1', viewId: 'v2', patch: { name: 'Sinks', sort: null } });
+    await api.views.remove('db1', 'v2');
+    expect(removeView).toHaveBeenCalledWith({ id: 'db1', viewId: 'v2' });
+    await api.views.reorder('db1', ['v2', 'v1']);
+    expect(reorderViews).toHaveBeenCalledWith({ id: 'db1', viewIds: ['v2', 'v1'] });
   });
 });
