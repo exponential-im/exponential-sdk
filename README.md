@@ -352,6 +352,37 @@ const { draftCount, discardedWithoutEvidence } =
 
 ---
 
+### Ticket label rules
+
+A label rule adds a label to every ticket whose repo, epic, type or product
+matches. Rules run when a ticket is created, and again when its PR, epic, type
+or product changes. Rules only add labels. They never remove one.
+
+```typescript
+const rules = await client.labels.listRules("ws-123"); // any member
+
+// Owners and admins only. Anyone else gets FORBIDDEN.
+await client.labels.createRule({
+  workspaceId: "ws-123",
+  kind: "REPO", // REPO | EPIC | TYPE | PRODUCT
+  match: "CLEAR-Initiative/clear-api", // stored as clear-initiative/clear-api
+  tagId: "tag-id",
+});
+
+await client.labels.deleteRule("rule-id"); // tickets keep their labels
+```
+
+| `kind` | `match` |
+|---|---|
+| `REPO` | `owner/name`, or a GitHub URL |
+| `EPIC` | an epic id |
+| `TYPE` | a ticket type, in any case (`bug` becomes `BUG`) |
+| `PRODUCT` | a product id |
+
+`createRule` is idempotent: a rule that already exists comes back unchanged.
+`normaliseLabelRuleMatch(kind, match)` gives the `match` the server stores, so
+you can compare a wanted rule with `listRules` before you create it.
+
 ### Databases
 
 Typed tables inside pages (ADR-0078). A database is a block in a page's body,
