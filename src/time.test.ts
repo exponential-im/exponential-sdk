@@ -75,6 +75,15 @@ describe('TimeApi.log', () => {
   });
 });
 
+describe('TimeApi.log placementConfidence (ADR-0088)', () => {
+  it('passes the placement confidence through to the upsert', async () => {
+    const { api, upsertBySourceRef } = makeClient();
+    upsertBySourceRef.mockResolvedValueOnce({ entry: entry({ sourceRef: 'r0' }), outcome: 'created' });
+    await api.log({ actionId: 'a1', startedAt: START, endedAt: END, sourceRef: 'r0', placementConfidence: 'high' });
+    expect(upsertBySourceRef.mock.calls[0]?.[0]).toMatchObject({ sourceRef: 'r0', placementConfidence: 'high' });
+  });
+});
+
 describe('TimeApi.logBatch', () => {
   it('applies defaults, runs in order, and reports per-entry failures without aborting', async () => {
     const { api, upsertBySourceRef, create } = makeClient();
