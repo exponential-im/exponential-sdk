@@ -91,6 +91,12 @@ describe('PagesApi history', () => {
     expect(res.url).toBe('https://blob.test/a.png');
   });
 
+  it('uploadImage can send a public link instead of a file', async () => {
+    const { client, uploadImage } = makeClient();
+    await new PagesApi(client).uploadImage('p1', { url: 'https://images.example/cat.gif' });
+    expect(uploadImage).toHaveBeenCalledWith({ id: 'p1', url: 'https://images.example/cat.gif' });
+  });
+
   it('update forwards force alongside baseVersion', async () => {
     const { client, update } = makeClient();
     await new PagesApi(client).update({ id: 'p1', body: '# New', baseVersion: 4, force: true });

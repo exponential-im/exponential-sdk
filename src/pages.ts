@@ -167,11 +167,17 @@ export class PagesApi {
 
   /**
    * Store an image for a page and get its URL back; embed it in the body as
-   * `![alt](url)` with `update`. PNG, JPEG, GIF or WebP (recognised by the
-   * bytes), up to 20 MB, kept in its original format. `base64` may carry a
-   * `data:` URL prefix.
+   * `![alt](url)` with `update`. Send the file (`base64`, which may carry a
+   * `data:` URL prefix) or a public http(s) `url` for the app to fetch
+   * (never a private or loopback address; at most 3 redirects). PNG, JPEG,
+   * GIF or WebP (recognised by the bytes), up to 20 MB, kept in its original
+   * format. Large files go by `url`: a hosted app's request body caps near
+   * 4.5 MB.
    */
-  async uploadImage(pageId: string, image: { base64: string; mimeType?: string }): Promise<{ url: string }> {
+  async uploadImage(
+    pageId: string,
+    image: { base64: string; mimeType?: string } | { url: string },
+  ): Promise<{ url: string }> {
     return await this.client.page.uploadImage.mutate({ id: pageId, ...image }) as { url: string };
   }
 
