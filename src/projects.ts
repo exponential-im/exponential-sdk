@@ -49,6 +49,35 @@ export interface ProjectUpdateInput {
   endDate?: Date | null;
 }
 
+/**
+ * Create a project. Only `name` is required; `status` defaults to `ACTIVE`
+ * and `priority` to `NONE` (the server demands both on every create).
+ *
+ * Omit `workspaceId` and the project is personal to the caller. Filing it in
+ * a workspace needs a write role there, and every linked id (product, DRI,
+ * team, objectives, key results) is permission-checked server-side before
+ * anything is written.
+ */
+export interface ProjectCreateInput {
+  name: string;
+  description?: string;
+  status?: ProjectStatus;
+  priority?: ProjectPriority;
+  workspaceId?: string;
+  productId?: string | null;
+  /** Directly responsible individual. */
+  driId?: string | null;
+  teamId?: string;
+  /** Objective links — integer goal ids passed as strings. */
+  goalIds?: string[];
+  keyResultIds?: string[];
+  lifeDomainIds?: number[];
+  reviewDate?: Date | null;
+  nextActionDate?: Date | null;
+  startDate?: Date | null;
+  endDate?: Date | null;
+}
+
 export class ProjectsApi {
   constructor(private client: TrpcClient) {}
 
@@ -73,6 +102,17 @@ export class ProjectsApi {
     return await this.client.project.getById.query({
       id: idOrSlug,
     }) as ProjectDetail;
+  }
+
+  /** Create a project — see {@link ProjectCreateInput}. */
+  async create(input: ProjectCreateInput): Promise<Project> {
+    const { status, priority, ...rest } = input;
+
+    return await this.client.project.create.mutate({
+      ...rest,
+      status: status ?? 'ACTIVE',
+      priority: priority ?? 'NONE',
+    }) as Project;
   }
 
   /**

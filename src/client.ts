@@ -67,6 +67,28 @@ type ProjectUpdateApiInput = {
   endDate?: Date | null;
 };
 
+/**
+ * `project.create` as the server declares it: `status` and `priority` are
+ * required strings; `ProjectsApi.create` defaults them.
+ */
+type ProjectCreateApiInput = {
+  name: string;
+  status: 'ACTIVE' | 'ON_HOLD' | 'COMPLETED' | 'CANCELLED';
+  priority: 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE';
+  description?: string;
+  workspaceId?: string;
+  productId?: string | null;
+  driId?: string | null;
+  teamId?: string;
+  goalIds?: string[];
+  keyResultIds?: string[];
+  lifeDomainIds?: number[];
+  reviewDate?: Date | null;
+  nextActionDate?: Date | null;
+  startDate?: Date | null;
+  endDate?: Date | null;
+};
+
 /** `database.*` saved view as the server validates it (ADR-0078). */
 type DatabaseViewInput = {
   sort?: { propertyId: string; direction: 'asc' | 'desc' };
@@ -429,6 +451,7 @@ export interface TrpcClient {
   project: {
     getAll: { query: (input?: ProjectInput) => Promise<unknown[]> };
     getById: { query: (input: { id: string }) => Promise<unknown> };
+    create: { mutate: (input: ProjectCreateApiInput) => Promise<unknown> };
     update: { mutate: (input: ProjectUpdateApiInput) => Promise<unknown> };
     delete: { mutate: (input: { id: string }) => Promise<unknown> };
   };
