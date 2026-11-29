@@ -8,7 +8,7 @@ export type TimeEntryStatus = 'PROPOSED' | 'CONFIRMED';
  * Proposed time from the Daily worklog, `agent-run` is Agent-run time (an
  * agent working with no human turns, kept off the owner's attention totals).
  */
-export type TimeEntrySource = 'plugin' | 'manual' | 'claude-desktop' | 'agent-run';
+export type TimeEntrySource = 'plugin' | 'manual' | 'claude-desktop' | 'agent-run' | 'meeting';
 
 /**
  * How sure the writer was of the entry's Action placement. Only `high` is
