@@ -7,15 +7,17 @@ function makeApi() {
   const unassign = vi.fn().mockResolvedValue({ id: 'a1' });
   const create = vi.fn().mockResolvedValue({ id: 'a1' });
   const quickCreate = vi.fn().mockResolvedValue({ action: { id: 'a1' } });
+  const update = vi.fn().mockResolvedValue({ id: 'a1' });
   const client = {
     action: {
       assign: { mutate: assign },
       unassign: { mutate: unassign },
       create: { mutate: create },
       quickCreate: { mutate: quickCreate },
+      update: { mutate: update },
     },
   };
-  return { api: new ActionsApi(client as unknown as TrpcClient), assign, unassign, create, quickCreate };
+  return { api: new ActionsApi(client as unknown as TrpcClient), assign, unassign, create, quickCreate, update };
 }
 
 describe('splitAssigneeRefs', () => {
@@ -62,5 +64,13 @@ describe('ActionsApi.quickCreate', () => {
       workspaceId: 'ws1',
       projectId: 'p1',
     });
+  });
+});
+
+describe('ActionsApi.update', () => {
+  it('sends projectId null to take an action out of its project', async () => {
+    const { api, update } = makeApi();
+    await api.update({ id: 'a1', projectId: null });
+    expect(update).toHaveBeenCalledWith({ id: 'a1', projectId: null });
   });
 });

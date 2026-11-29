@@ -104,7 +104,8 @@ export interface ActionUpdateInput {
   id: string;
   name?: string;
   description?: string;
-  projectId?: string;
+  /** A project to move to, or `null` to take the action out of its project (its workspace stays). */
+  projectId?: string | null;
   workspaceId?: string | null;
   dueDate?: Date | null;
   scheduledStart?: Date | null;

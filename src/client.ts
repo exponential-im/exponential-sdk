@@ -214,7 +214,7 @@ type ActionUpdateInput = {
   id: string;
   name?: string;
   description?: string;
-  projectId?: string;
+  projectId?: string | null;
   workspaceId?: string | null;
   dueDate?: Date | null;
   scheduledStart?: Date | null;
