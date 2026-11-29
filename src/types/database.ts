@@ -69,7 +69,7 @@ export interface PropertyDef {
   description?: string;
   /** `select` / `multiSelect` only. */
   options?: SelectOption[];
-  /** `relation` only (written from V3). */
+  /** `relation` only: what it points at. */
   relation?: RelationConfig;
 }
 

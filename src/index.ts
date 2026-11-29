@@ -482,6 +482,8 @@ export type {
   ViewUpdateResult,
   SelectOptionInput,
   AddablePropertyType,
+  RelationInput,
+  RelationTargetResult,
   PropertyAddInput,
   PropertyUpdateInput,
   RowListOptions,

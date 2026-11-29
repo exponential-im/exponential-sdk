@@ -830,7 +830,8 @@ export interface TrpcClient {
     list: { query: (input: { pageId: string }) => Promise<unknown[]> };
     update: { mutate: (input: { id: string; name?: string; view?: DatabaseViewInput }) => Promise<unknown> };
     delete: { mutate: (input: { id: string }) => Promise<unknown> };
-    addProperty: { mutate: (input: { id: string; name: string; type: string; description?: string; options?: { id?: string; name: string; color?: string }[] }) => Promise<unknown> };
+    addProperty: { mutate: (input: { id: string; name: string; type: string; description?: string; options?: { id?: string; name: string; color?: string }[]; relation?: { targetKind: string; targetDatabaseId?: string; many?: boolean } }) => Promise<unknown> };
+    searchTargets: { query: (input: { id: string; propertyId: string; query?: string; limit?: number }) => Promise<unknown> };
     updateProperty: { mutate: (input: { id: string; propertyId: string; name?: string; description?: string | null; type?: string; options?: { id?: string; name: string; color?: string }[] }) => Promise<unknown> };
     removeProperty: { mutate: (input: { id: string; propertyId: string }) => Promise<unknown> };
     reorderProperties: { mutate: (input: { id: string; propertyIds: string[] }) => Promise<unknown> };

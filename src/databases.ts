@@ -12,6 +12,7 @@ import type {
   PillColor,
   PropertyDef,
   PropertyType,
+  RelationTargetKind,
 } from './types/database.js';
 
 export interface DatabaseCreateInput {
@@ -81,17 +82,45 @@ export interface SelectOptionInput {
   color?: PillColor;
 }
 
-/** Types a property can be added as or changed to: everything but `title` (one per database) and `relation` (V3). */
+/**
+ * Types a property can be changed to: everything but `title` (one per
+ * database) and `relation` (a relation is created with its target and keeps
+ * it).
+ */
 export type AddablePropertyType = Exclude<PropertyType, 'title' | 'relation'>;
+
+/** Where a new relation property points. */
+export interface RelationInput {
+  /** `ROW` relates rows of a database; the other kinds name a native entity type. */
+  targetKind: RelationTargetKind;
+  /** The related database, for `ROW` (same workspace). A relation to another database is two-way: its reverse column is created there. */
+  targetDatabaseId?: string;
+  /** Whether a cell holds several targets (default true). */
+  many?: boolean;
+}
 
 export interface PropertyAddInput {
   /** The database. */
   id: string;
   name: string;
-  type: AddablePropertyType;
+  /** Any type but `title`; `relation` needs `relation`. */
+  type: AddablePropertyType | 'relation';
   description?: string;
   /** `select` / `multiSelect` only. */
   options?: SelectOptionInput[];
+  /** `relation` only: what it points at. */
+  relation?: RelationInput;
+}
+
+/** A row or native entity a relation cell may hold (`searchTargets`). */
+export interface RelationTargetResult {
+  kind: RelationTargetKind;
+  id: string;
+  title: string;
+  /** Where the target opens in the app. */
+  href?: string;
+  status?: string | null;
+  deleted?: boolean;
 }
 
 export interface PropertyUpdateInput {
@@ -156,7 +185,9 @@ export interface DatabasePropertyResult {
  * writes accept names too.
  *
  * Not a work tracker: a database may point at a Ticket, Project, Feature,
- * Goal, Key result or Page (relations, V3) but never stands in for one.
+ * Goal, Key result or Page through a relation property, but never stands in
+ * for one. A relation cell is written as a list of target ids under the
+ * property's name or id in `values`; find the ids with `searchTargets`.
  */
 export class DatabasesApi {
   /** Named views (ADR-0089): each block on the holding page shows one. */
@@ -205,6 +236,22 @@ export class DatabasesApi {
   /** Rename, describe, retype or re-option a property. Ids stay; no row is rewritten. */
   async updateProperty(input: PropertyUpdateInput): Promise<DatabasePropertyResult> {
     return await this.client.database.updateProperty.mutate(input) as DatabasePropertyResult;
+  }
+
+  /**
+   * What a relation cell may be set to: rows of the related database, or
+   * entities of the target kind in the workspace, matching `query` by title.
+   */
+  async searchTargets(
+    databaseId: string,
+    propertyId: string,
+    options: { query?: string; limit?: number } = {},
+  ): Promise<RelationTargetResult[]> {
+    return await this.client.database.searchTargets.query({
+      id: databaseId,
+      propertyId,
+      ...options,
+    }) as RelationTargetResult[];
   }
 
   /** Remove a property (by id or name) from the schema and view. Never the title. */
