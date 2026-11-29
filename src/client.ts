@@ -818,7 +818,8 @@ export interface TrpcClient {
     get: { query: (input: { id: string; format?: 'full' | 'markdown' | 'outline'; section?: string }) => Promise<unknown> };
     search: { query: (input: { workspaceId: string; query: string; projectId?: string; limit?: number }) => Promise<unknown> };
     create: { mutate: (input: { workspaceId: string; projectId?: string | null; title?: string; body?: string; includeInSearch?: boolean; note?: string; source?: string | null; asOf?: Date | null }) => Promise<unknown> };
-    update: { mutate: (input: { id: string; title?: string; projectId?: string | null; includeInSearch?: boolean; body?: string; baseVersion?: number; note?: string; source?: string | null; asOf?: Date | null }) => Promise<unknown> };
+    update: { mutate: (input: { id: string; title?: string; projectId?: string | null; includeInSearch?: boolean; body?: string; baseVersion?: number; force?: boolean; note?: string; source?: string | null; asOf?: Date | null }) => Promise<unknown> };
+    uploadImage: { mutate: (input: { id: string; base64?: string; mimeType?: string; url?: string }) => Promise<unknown> };
     history: { query: (input: { id: string; limit?: number; cursor?: string }) => Promise<unknown> };
     revision: { query: (input: { id: string; revisionId: string }) => Promise<unknown> };
     diff: { query: (input: { id: string; revisionId: string; against?: string }) => Promise<unknown> };

@@ -11,6 +11,7 @@ function makeClient() {
   const diff = vi.fn().mockResolvedValue({ unified: '', stats: { added: 0, removed: 0 } });
   const restore = vi.fn().mockResolvedValue({ id: 'p1', docVersion: 2, revisionId: 'r9' });
   const update = vi.fn().mockResolvedValue({ id: 'p1' });
+  const uploadImage = vi.fn().mockResolvedValue({ url: 'https://blob.test/a.png' });
   const knowledge = vi.fn().mockResolvedValue({ query: 'q', workspaceId: 'w', results: [] });
   const client = {
     page: {
@@ -21,10 +22,11 @@ function makeClient() {
       diff: { query: diff },
       restore: { mutate: restore },
       update: { mutate: update },
+      uploadImage: { mutate: uploadImage },
     },
     search: { knowledge: { query: knowledge } },
   } as unknown as TrpcClient;
-  return { client, get, search, history, revision, diff, restore, update, knowledge };
+  return { client, get, search, history, revision, diff, restore, update, uploadImage, knowledge };
 }
 
 describe('PagesApi reads are lean by default', () => {
@@ -80,6 +82,13 @@ describe('PagesApi history', () => {
     const asOf = new Date('2026-09-30');
     await new PagesApi(client).update({ id: 'p1', body: '# New', baseVersion: 4, note: 'why', source: 'deck', asOf });
     expect(update).toHaveBeenCalledWith({ id: 'p1', body: '# New', baseVersion: 4, note: 'why', source: 'deck', asOf });
+  });
+
+  it('uploadImage sends the page id with base64 and mimeType', async () => {
+    const { client, uploadImage } = makeClient();
+    const res = await new PagesApi(client).uploadImage('p1', { base64: 'iVBORw0K', mimeType: 'image/png' });
+    expect(uploadImage).toHaveBeenCalledWith({ id: 'p1', base64: 'iVBORw0K', mimeType: 'image/png' });
+    expect(res.url).toBe('https://blob.test/a.png');
   });
 
   it('update forwards force alongside baseVersion', async () => {
