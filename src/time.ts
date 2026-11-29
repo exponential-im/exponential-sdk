@@ -10,6 +10,12 @@ export type TimeEntryStatus = 'PROPOSED' | 'CONFIRMED';
  */
 export type TimeEntrySource = 'plugin' | 'manual' | 'claude-desktop' | 'agent-run';
 
+/**
+ * How sure the writer was of the entry's Action placement. Only `high` is
+ * eligible for auto-confirm, for people who opted in (ADR-0088).
+ */
+export type PlacementConfidence = 'high' | 'medium' | 'low';
+
 export interface TimeEntry {
   id: string;
   /** Whose time it is. Under an agent key this is the agent's OWNER (ADR-0061). */
@@ -25,6 +31,10 @@ export interface TimeEntry {
   note: string | null;
   /** The external agent that wrote the row; null for human-made entries. */
   createdByAgentId: string | null;
+  /** The writer's placement confidence; null for human-made entries (ADR-0088). */
+  placementConfidence?: PlacementConfidence | null;
+  /** Set when the auto-confirm rule, not the person, confirmed the entry. */
+  autoConfirmedAt?: Date | null;
   action: {
     id: string;
     name: string;
@@ -51,6 +61,11 @@ export interface TimeLogInput {
   sourceRef?: string;
   /** One line shown in the day view and list row (max 1000 chars). */
   note?: string;
+  /**
+   * How sure the writer was of the Action placement. Only `high` entries can
+   * be auto-confirmed after 48 untouched hours, for owners who opted in (ADR-0088).
+   */
+  placementConfidence?: PlacementConfidence;
 }
 
 /**

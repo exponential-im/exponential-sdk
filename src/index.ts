@@ -549,6 +549,7 @@ export type {
   TimeEntry,
   TimeEntryStatus,
   TimeEntrySource,
+  PlacementConfidence,
   TimeLogInput,
   TimeLogOutcome,
   TimeLogResult,
