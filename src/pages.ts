@@ -89,6 +89,13 @@ export interface PageUpdateInput {
    */
   baseVersion?: number;
   /**
+   * Write a Markdown body even while someone is editing the page in the app
+   * (an editor save in the last 10 minutes), which otherwise fails with
+   * CONFLICT reason `editing`. Overrides only that guard, never
+   * `baseVersion`: a stale base still fails with CONFLICT.
+   */
+  force?: boolean;
+  /**
    * Why this change — recorded on the revision and shown in the page's
    * history. Always send one from an agent: a body write without a note
    * reads "No reason given" to everyone who looks at the history.
