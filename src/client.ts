@@ -14,6 +14,7 @@ import type {
   PositionUpdateInput,
 } from './positions.js';
 import type { TagEntityType } from './types/tag.js';
+import type { ActionQuickCreateInput } from './actions.js';
 
 type ActionInput = {
   assigneeId?: string;
@@ -213,7 +214,7 @@ type ActionUpdateInput = {
   id: string;
   name?: string;
   description?: string;
-  projectId?: string;
+  projectId?: string | null;
   workspaceId?: string | null;
   dueDate?: Date | null;
   scheduledStart?: Date | null;
@@ -447,6 +448,7 @@ export interface TrpcClient {
     bulkDefer: { mutate: (input: { actionIds: string[] }) => Promise<unknown> };
     assign: { mutate: (input: ActionAssignInput) => Promise<unknown> };
     unassign: { mutate: (input: ActionUnassignInput) => Promise<unknown> };
+    quickCreate: { mutate: (input: ActionQuickCreateInput) => Promise<unknown> };
   };
   project: {
     getAll: { query: (input?: ProjectInput) => Promise<unknown[]> };

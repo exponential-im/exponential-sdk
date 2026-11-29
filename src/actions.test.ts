@@ -6,8 +6,18 @@ function makeApi() {
   const assign = vi.fn().mockResolvedValue({ id: 'a1' });
   const unassign = vi.fn().mockResolvedValue({ id: 'a1' });
   const create = vi.fn().mockResolvedValue({ id: 'a1' });
-  const client = { action: { assign: { mutate: assign }, unassign: { mutate: unassign }, create: { mutate: create } } };
-  return { api: new ActionsApi(client as unknown as TrpcClient), assign, unassign, create };
+  const quickCreate = vi.fn().mockResolvedValue({ action: { id: 'a1' } });
+  const update = vi.fn().mockResolvedValue({ id: 'a1' });
+  const client = {
+    action: {
+      assign: { mutate: assign },
+      unassign: { mutate: unassign },
+      create: { mutate: create },
+      quickCreate: { mutate: quickCreate },
+      update: { mutate: update },
+    },
+  };
+  return { api: new ActionsApi(client as unknown as TrpcClient), assign, unassign, create, quickCreate, update };
 }
 
 describe('splitAssigneeRefs', () => {
@@ -42,5 +52,25 @@ describe('ActionsApi assignees', () => {
     const { api, create } = makeApi();
     await api.create({ name: 'Follow up', assigneeIds: ['u1'], assigneeEmails: ['ada@example.com'] });
     expect(create).toHaveBeenCalledWith({ name: 'Follow up', assigneeIds: ['u1'], assigneeEmails: ['ada@example.com'] });
+  });
+});
+
+describe('ActionsApi.quickCreate', () => {
+  it('passes workspaceId and projectId through to action.quickCreate', async () => {
+    const { api, quickCreate } = makeApi();
+    await api.quickCreate({ name: 'buy hinges for kitchen project', workspaceId: 'ws1', projectId: 'p1' });
+    expect(quickCreate).toHaveBeenCalledWith({
+      name: 'buy hinges for kitchen project',
+      workspaceId: 'ws1',
+      projectId: 'p1',
+    });
+  });
+});
+
+describe('ActionsApi.update', () => {
+  it('sends projectId null to take an action out of its project', async () => {
+    const { api, update } = makeApi();
+    await api.update({ id: 'a1', projectId: null });
+    expect(update).toHaveBeenCalledWith({ id: 'a1', projectId: null });
   });
 });

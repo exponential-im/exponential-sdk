@@ -81,6 +81,12 @@ describe('PagesApi history', () => {
     await new PagesApi(client).update({ id: 'p1', body: '# New', baseVersion: 4, note: 'why', source: 'deck', asOf });
     expect(update).toHaveBeenCalledWith({ id: 'p1', body: '# New', baseVersion: 4, note: 'why', source: 'deck', asOf });
   });
+
+  it('update forwards force alongside baseVersion', async () => {
+    const { client, update } = makeClient();
+    await new PagesApi(client).update({ id: 'p1', body: '# New', baseVersion: 4, force: true });
+    expect(update).toHaveBeenCalledWith({ id: 'p1', body: '# New', baseVersion: 4, force: true });
+  });
 });
 
 describe('SearchApi.knowledge', () => {

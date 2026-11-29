@@ -146,6 +146,8 @@ export type {
 } from './types/action.js';
 export type {
   ActionCreateInput,
+  ActionQuickCreateInput,
+  ActionQuickCreateResult,
   ActionUpdateInput,
   ActionUpsertBySourceInput,
   ActionUpsertBySourceResult,
