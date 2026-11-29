@@ -9,6 +9,38 @@ import type {
 export interface ProjectsListOptions {
   workspaceId?: string;
   includeActions?: boolean;
+  /** Case-insensitive "name contains". */
+  query?: string;
+}
+
+/** One page of {@link ProjectsApi.page}: search plus id-cursor paging. */
+export interface ProjectsPageOptions {
+  workspaceId?: string;
+  /** Case-insensitive "name contains". */
+  query?: string;
+  status?: string[];
+  /** Page size, default 50, max 100. */
+  limit?: number;
+  /** `nextCursor` from the previous page. */
+  cursor?: string;
+}
+
+export interface ProjectListItem {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  priority: string;
+  progress: number;
+  workspaceId: string | null;
+  createdAt: Date | string;
+  workspace: { slug: string; name: string } | null;
+}
+
+export interface ProjectsPage {
+  items: ProjectListItem[];
+  /** Pass as `cursor` for the next page; null on the last page. */
+  nextCursor: string | null;
 }
 
 /**
@@ -82,12 +114,21 @@ export class ProjectsApi {
   constructor(private client: TrpcClient) {}
 
   async list(options: ProjectsListOptions = {}): Promise<Project[]> {
-    const { workspaceId, includeActions } = options;
+    const { workspaceId, includeActions, query } = options;
 
     return await this.client.project.getAll.query({
       workspaceId,
       include: includeActions ? { actions: true } : undefined,
+      ...(query ? { query } : {}),
     }) as Project[];
+  }
+
+  /**
+   * One page of the projects you can see (`project.list`): optional
+   * workspace, name search, newest first. Follow `nextCursor` for more.
+   */
+  async page(options: ProjectsPageOptions = {}): Promise<ProjectsPage> {
+    return await this.client.project.list.query(options) as ProjectsPage;
   }
 
   /**

@@ -15,6 +15,7 @@ import type {
 } from './positions.js';
 import type { TagEntityType } from './types/tag.js';
 import type { ActionQuickCreateInput } from './actions.js';
+import type { ProjectsPageOptions } from './projects.js';
 
 type ActionInput = {
   assigneeId?: string;
@@ -41,6 +42,7 @@ type ProjectInput = {
     actions?: boolean;
   };
   workspaceId?: string;
+  query?: string;
 };
 
 /**
@@ -468,6 +470,7 @@ export interface TrpcClient {
   };
   project: {
     getAll: { query: (input?: ProjectInput) => Promise<unknown[]> };
+    list: { query: (input?: ProjectsPageOptions) => Promise<unknown> };
     getById: { query: (input: { id: string }) => Promise<unknown> };
     create: { mutate: (input: ProjectCreateApiInput) => Promise<unknown> };
     update: { mutate: (input: ProjectUpdateApiInput) => Promise<unknown> };
