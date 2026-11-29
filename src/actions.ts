@@ -36,6 +36,50 @@ export interface ActionCreateInput {
 }
 
 /**
+ * Quick add: one line of natural language ("call Ana tomorrow for kitchen
+ * project"). The app parses dates out of it and matches an explicitly named
+ * project ("for X project", "add to X", "on X project", "X project") among
+ * the open projects of one workspace.
+ */
+export interface ActionQuickCreateInput {
+  /** The text to parse into the action's name, dates and project. */
+  name: string;
+  /**
+   * The workspace to file into and to match project names in. Without it:
+   * the project's workspace, else your default workspace, else Personal.
+   */
+  workspaceId?: string;
+  /** File into this project and skip project matching. Its workspace wins. */
+  projectId?: string;
+  priority?: Priority;
+  /** Parse dates and project names out of `name` (default true). */
+  parseNaturalLanguage?: boolean;
+  /** Pillars to tag the capture with: active Pillars of one workspace. */
+  tagIds?: string[];
+}
+
+export interface ActionQuickCreateResult {
+  success: boolean;
+  message: string;
+  title: string;
+  url: string;
+  action: {
+    id: string;
+    name: string;
+    priority: string;
+    status: string;
+    dueDate: Date | string | null;
+    project: { id: string; name: string } | null;
+  };
+  parsing: {
+    originalInput: string;
+    datePhrase: string | null;
+    projectPhrase: string | null;
+    matchedProject: { id: string; name: string } | null;
+  } | null;
+}
+
+/**
  * Who to add or remove: user ids, emails, or both. {@link splitAssigneeRefs}
  * builds one from mixed `id|email` strings.
  */
@@ -276,6 +320,16 @@ export class ActionsApi {
 
   async create(input: ActionCreateInput): Promise<Action> {
     return await this.client.action.create.mutate(input) as Action;
+  }
+
+  /**
+   * Quick add (`action.quickCreate`): parses dates and an explicitly named
+   * project out of `name`. Always lands in a workspace — `workspaceId`, else
+   * the project's, else your default, else Personal — and only matches
+   * projects inside it.
+   */
+  async quickCreate(input: ActionQuickCreateInput): Promise<ActionQuickCreateResult> {
+    return await this.client.action.quickCreate.mutate(input) as ActionQuickCreateResult;
   }
 
   async update(input: ActionUpdateInput): Promise<Action> {

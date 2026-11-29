@@ -6,8 +6,16 @@ function makeApi() {
   const assign = vi.fn().mockResolvedValue({ id: 'a1' });
   const unassign = vi.fn().mockResolvedValue({ id: 'a1' });
   const create = vi.fn().mockResolvedValue({ id: 'a1' });
-  const client = { action: { assign: { mutate: assign }, unassign: { mutate: unassign }, create: { mutate: create } } };
-  return { api: new ActionsApi(client as unknown as TrpcClient), assign, unassign, create };
+  const quickCreate = vi.fn().mockResolvedValue({ action: { id: 'a1' } });
+  const client = {
+    action: {
+      assign: { mutate: assign },
+      unassign: { mutate: unassign },
+      create: { mutate: create },
+      quickCreate: { mutate: quickCreate },
+    },
+  };
+  return { api: new ActionsApi(client as unknown as TrpcClient), assign, unassign, create, quickCreate };
 }
 
 describe('splitAssigneeRefs', () => {
@@ -42,5 +50,17 @@ describe('ActionsApi assignees', () => {
     const { api, create } = makeApi();
     await api.create({ name: 'Follow up', assigneeIds: ['u1'], assigneeEmails: ['ada@example.com'] });
     expect(create).toHaveBeenCalledWith({ name: 'Follow up', assigneeIds: ['u1'], assigneeEmails: ['ada@example.com'] });
+  });
+});
+
+describe('ActionsApi.quickCreate', () => {
+  it('passes workspaceId and projectId through to action.quickCreate', async () => {
+    const { api, quickCreate } = makeApi();
+    await api.quickCreate({ name: 'buy hinges for kitchen project', workspaceId: 'ws1', projectId: 'p1' });
+    expect(quickCreate).toHaveBeenCalledWith({
+      name: 'buy hinges for kitchen project',
+      workspaceId: 'ws1',
+      projectId: 'p1',
+    });
   });
 });
