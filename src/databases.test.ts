@@ -18,6 +18,7 @@ function makeClient() {
   const commitCsv = vi.fn().mockResolvedValue({ created: [], skipped: [] });
   const updateRow = vi.fn().mockResolvedValue({ id: 'r1', values: {} });
   const deleteRow = vi.fn().mockResolvedValue({ id: 'r1', databaseId: 'db1' });
+  const addView = vi.fn().mockResolvedValue({ view: { id: 'v2' }, marker: '<!-- database:db1 view:v2 -->', database: { id: 'db1' } });
   const client = {
     database: {
       create: { mutate: create },
@@ -35,6 +36,7 @@ function makeClient() {
       commitCsv: { mutate: commitCsv },
       updateRow: { mutate: updateRow },
       deleteRow: { mutate: deleteRow },
+      addView: { mutate: addView },
     },
   } as unknown as TrpcClient;
   return {
@@ -54,6 +56,7 @@ function makeClient() {
     commitCsv,
     updateRow,
     deleteRow,
+    addView,
   };
 }
 
@@ -149,5 +152,31 @@ describe('DatabasesApi — rows', () => {
     expect(previewCsv).toHaveBeenLastCalledWith({ id: 'db1', csv: 'Name\nA', mapping });
     await api.commitCsv('db1', 'Name\nA', mapping, { note: 'Q3 sheet' });
     expect(commitCsv).toHaveBeenCalledWith({ id: 'db1', csv: 'Name\nA', mapping, note: 'Q3 sheet' });
+  });
+});
+
+describe('DatabasesApi — named views', () => {
+  it('views.add sends the name, settings and copy source, and returns the marker naming the view', async () => {
+    const { client, addView } = makeClient();
+    const api = new DatabasesApi(client);
+    const result = await api.views.add({
+      id: 'db1',
+      name: 'Sinks',
+      copyFrom: 'v1',
+      view: { filters: [{ propertyId: 'Category', op: 'eq', value: 'Sink' }] },
+    });
+    expect(addView).toHaveBeenCalledWith({
+      id: 'db1',
+      name: 'Sinks',
+      copyFrom: 'v1',
+      view: { filters: [{ propertyId: 'Category', op: 'eq', value: 'Sink' }] },
+    });
+    expect(result.marker).toBe('<!-- database:db1 view:v2 -->');
+  });
+
+  it('listRows passes viewId through', async () => {
+    const { client, listRows } = makeClient();
+    await new DatabasesApi(client).listRows('db1', { viewId: 'v2', limit: 10 });
+    expect(listRows).toHaveBeenCalledWith({ id: 'db1', viewId: 'v2', limit: 10 });
   });
 });
