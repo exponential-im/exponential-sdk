@@ -77,3 +77,37 @@ export interface TagRef {
   category: string | null;
   archivedAt: Date | null;
 }
+
+/** What a ticket label rule compares: the ticket's repo, epic, type or product. */
+export type TicketLabelRuleKind = 'REPO' | 'EPIC' | 'TYPE' | 'PRODUCT';
+
+/** Every {@link TicketLabelRuleKind}, in the server's order. */
+export const TICKET_LABEL_RULE_KINDS: readonly TicketLabelRuleKind[] = ['REPO', 'EPIC', 'TYPE', 'PRODUCT'];
+
+/** The label a rule adds, as `tag.*TicketLabelRule` returns it. */
+export interface TicketLabelRuleTag {
+  id: string;
+  name: string;
+  slug: string;
+  color: string;
+  category: string | null;
+  workspaceId: string | null;
+}
+
+/**
+ * A ticket label rule: every ticket whose `kind` value equals `match` gets
+ * `tag`. The server stores `match` normalised: lowercase `owner/name` for
+ * `REPO`, an upper-case type for `TYPE`, an epic or product id otherwise.
+ */
+export interface TicketLabelRule {
+  id: string;
+  kind: TicketLabelRuleKind;
+  match: string;
+  createdAt: Date;
+  tag: TicketLabelRuleTag;
+  /**
+   * Only on `listRules`. The epic or product name for `EPIC` and `PRODUCT`
+   * rules (null when it no longer exists), and `match` for the others.
+   */
+  matchLabel?: string | null;
+}

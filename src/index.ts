@@ -518,18 +518,29 @@ export type {
   KnowledgeSearchResult,
   KnowledgeSearchOutput,
 } from './types/search.js';
-export type { Tag, TagEntityType, TagListResult, TagRef } from './types/tag.js';
+export type {
+  Tag,
+  TagEntityType,
+  TagListResult,
+  TagRef,
+  TicketLabelRule,
+  TicketLabelRuleKind,
+  TicketLabelRuleTag,
+} from './types/tag.js';
 export {
   PILLAR_CATEGORY,
   PILLAR_ONLY_ENTITY_TYPES,
   TAG_ENTITY_TYPES,
+  TICKET_LABEL_RULE_KINDS,
 } from './types/tag.js';
+export { normaliseLabelRuleMatch } from './labels.js';
 export type {
   LabelListOptions,
   LabelCreateInput,
   SetEntityTagsInput,
   ListForEntityInput,
   SetEntityTagsResult,
+  CreateLabelRuleInput,
 } from './labels.js';
 export { isTRPCError, TRPCClientError };
 export type { ExponentialClientConfig, ExponentialFetch } from './client.js';

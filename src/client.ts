@@ -828,6 +828,9 @@ export interface TrpcClient {
     create: { mutate: (input: { workspaceId: string; name: string; color: string; description?: string; category?: string | null }) => Promise<unknown> };
     setEntityTags: { mutate: (input: { entityType: TagEntityType; entityId: string; tagIds: string[] }) => Promise<unknown> };
     listForEntity: { query: (input: { entityType: TagEntityType; entityId: string }) => Promise<unknown[]> };
+    listTicketLabelRules: { query: (input: { workspaceId: string }) => Promise<unknown[]> };
+    createTicketLabelRule: { mutate: (input: { workspaceId: string; kind: 'REPO' | 'EPIC' | 'TYPE' | 'PRODUCT'; match: string; tagId: string }) => Promise<unknown> };
+    deleteTicketLabelRule: { mutate: (input: { id: string }) => Promise<{ id: string }> };
   };
   product: {
     product: {
