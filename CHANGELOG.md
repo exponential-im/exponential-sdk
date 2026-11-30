@@ -3,7 +3,27 @@
 Changes to `exponential-sdk` that callers need to act on. Releases before this
 file existed are described in their pull requests.
 
-## 1.46.0 — 2026-11-30
+## 1.47.0 — 2026-11-30
+
+### Added
+
+- **Formula properties** (ADR-0089 §4). `PropertyType` gains `formula`.
+  `addProperty({ type: 'formula', formula: 'prop("Price") * prop("Qty")' })`
+  and `updateProperty({ formula })`; `PropertyDef.formula` carries the
+  `expression` (by property id) and its `text` with current names. Values
+  are computed when read and cannot be written.
+- **Column totals**: `NamedDatabaseView.totals`, `views.update({ patch:
+  { totals } })`, and `DatabaseRowsPage.totals` over every matching row.
+- Types: `FormulaAst`, `TotalFunction`.
+
+### Changed
+
+- `DatabasePropertyResult.database` is optional and deprecated: since the
+  app's agent-API-parity release the server returns only the changed
+  property (and `reverse` for two-way relations). Read the database with
+  `get` when you need it.
+
+ — 2026-11-30
 
 ### Added
 
