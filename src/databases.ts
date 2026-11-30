@@ -119,6 +119,8 @@ export interface PropertyUpdateInput {
    * id, which then reads as its raw text). Options with an `id` keep it.
    */
   options?: SelectOptionInput[];
+  /** A formula property's new formula, e.g. `prop("Price") * prop("Qty")`. */
+  formula?: string;
 }
 
 export interface RowListOptions {

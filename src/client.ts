@@ -828,7 +828,7 @@ export interface TrpcClient {
     update: { mutate: (input: { id: string; name?: string; view?: DatabaseViewInput }) => Promise<unknown> };
     delete: { mutate: (input: { id: string }) => Promise<unknown> };
     addProperty: { mutate: (input: { id: string; name: string; type: string; description?: string; options?: { id?: string; name: string; color?: string }[]; formula?: string }) => Promise<unknown> };
-    updateProperty: { mutate: (input: { id: string; propertyId: string; name?: string; description?: string | null; type?: string; options?: { id?: string; name: string; color?: string }[] }) => Promise<unknown> };
+    updateProperty: { mutate: (input: { id: string; propertyId: string; name?: string; description?: string | null; type?: string; options?: { id?: string; name: string; color?: string }[]; formula?: string }) => Promise<unknown> };
     removeProperty: { mutate: (input: { id: string; propertyId: string }) => Promise<unknown> };
     reorderProperties: { mutate: (input: { id: string; propertyIds: string[] }) => Promise<unknown> };
     addView: { mutate: (input: { id: string; name: string; layout?: string; copyFrom?: string; view?: Partial<DatabaseViewInput> }) => Promise<unknown> };
