@@ -3,7 +3,7 @@
 Changes to `exponential-sdk` that callers need to act on. Releases before this
 file existed are described in their pull requests.
 
-## Unreleased
+## 1.46.0 — 2026-11-30
 
 ### Added
 
