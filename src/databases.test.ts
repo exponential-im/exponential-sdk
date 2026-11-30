@@ -213,3 +213,11 @@ describe('DatabaseView stays constructible (no breaking change)', () => {
     expect(asSettings.propertyOrder).toEqual([]);
   });
 });
+
+describe('DatabasesApi — formulas', () => {
+  it('addProperty sends a formula property with its text', async () => {
+    const { client, addProperty } = makeClient();
+    await new DatabasesApi(client).addProperty({ id: 'db1', name: 'Total', type: 'formula', formula: 'prop("Price") * prop("Qty")' });
+    expect(addProperty).toHaveBeenCalledWith({ id: 'db1', name: 'Total', type: 'formula', formula: 'prop("Price") * prop("Qty")' });
+  });
+});

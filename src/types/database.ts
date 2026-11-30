@@ -18,7 +18,8 @@ export type PropertyType =
   | 'relation'
   | 'createdTime'
   | 'lastEditedTime'
-  | 'createdBy';
+  | 'createdBy'
+  | 'formula';
 
 /** Select-option colours are palette names, never hex. */
 export type PillColor =
@@ -71,7 +72,20 @@ export interface PropertyDef {
   options?: SelectOption[];
   /** `relation` only (written from V3). */
   relation?: RelationConfig;
+  /**
+   * `formula` only: a number computed from the row's number (or formula)
+   * properties. `text` is the formula with the properties' current names,
+   * e.g. `prop("Price") * prop("Qty")`; `expression` is the same by id.
+   */
+  formula?: { expression: FormulaAst; text?: string };
 }
+
+/** A parsed formula: numbers, property ids, unary minus and `+ - * /`. */
+export type FormulaAst =
+  | { kind: 'num'; value: number }
+  | { kind: 'prop'; id: string }
+  | { kind: 'neg'; arg: FormulaAst }
+  | { kind: 'bin'; op: '+' | '-' | '*' | '/'; left: FormulaAst; right: FormulaAst };
 
 export type FilterOp =
   | 'eq'

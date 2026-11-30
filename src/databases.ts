@@ -82,17 +82,27 @@ export interface SelectOptionInput {
   color?: PillColor;
 }
 
-/** Types a property can be added as or changed to: everything but `title` (one per database) and `relation` (V3). */
-export type AddablePropertyType = Exclude<PropertyType, 'title' | 'relation'>;
+/**
+ * Types a property can be changed to: everything but `title` (one per
+ * database), `relation` (V3) and `formula` (added with its formula, keeps its type).
+ */
+export type AddablePropertyType = Exclude<PropertyType, 'title' | 'relation' | 'formula'>;
 
 export interface PropertyAddInput {
   /** The database. */
   id: string;
   name: string;
-  type: AddablePropertyType;
+  type: AddablePropertyType | 'formula';
   description?: string;
   /** `select` / `multiSelect` only. */
   options?: SelectOptionInput[];
+  /**
+   * `formula` only (required for it): same-row arithmetic over number or
+   * formula properties, e.g. `prop("Price") * prop("Qty")`. Numbers,
+   * `prop("Name")`, `+ - * /` and parentheses; nothing else. Values are
+   * computed when read and cannot be written.
+   */
+  formula?: string;
 }
 
 export interface PropertyUpdateInput {
@@ -142,7 +152,13 @@ export interface RowWriteOptions {
 
 export interface DatabasePropertyResult {
   property: PropertyDef;
-  database: Database;
+  /** For a two-way relation: the column added to (or removed from) the other database. */
+  reverse?: { databaseId: string; property: PropertyDef } | null;
+  /**
+   * @deprecated No longer returned by the server (it returns only the changed
+   * property); read the database with `get` when you need it.
+   */
+  database?: Database;
 }
 
 /**
