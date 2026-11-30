@@ -59,6 +59,22 @@ describe('MeetingsApi.list', () => {
   });
 });
 
+describe('MeetingsApi.create import fields', () => {
+  it('passes durationSeconds and externalId through', async () => {
+    const { api, createManualTranscription } = makeClient();
+    await api.create({ title: 'Standup', transcription: 'x', durationSeconds: 900, externalId: 'granola:abc' });
+    expect(createManualTranscription).toHaveBeenCalledWith(
+      expect.objectContaining({ durationSeconds: 900, externalId: 'granola:abc' }),
+    );
+  });
+
+  it('update sends durationSeconds as a detail', async () => {
+    const { api, updateDetails } = makeClient();
+    await api.update({ id: 'm1', durationSeconds: 1200 });
+    expect(updateDetails).toHaveBeenCalledWith({ id: 'm1', durationSeconds: 1200 });
+  });
+});
+
 describe('MeetingsApi.update', () => {
   it('routes title through updateTitle and the rest through updateDetails', async () => {
     const { api, updateTitle, updateDetails } = makeClient();

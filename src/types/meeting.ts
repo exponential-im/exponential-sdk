@@ -70,4 +70,6 @@ export interface Meeting {
   sourceIntegration?: MeetingSourceIntegration | null;
   participants?: MeetingParticipant[];
   actions?: MeetingActionSummary[];
+  /** On `create` with an `externalId` that was already imported: the existing meeting came back. */
+  alreadyImported?: true;
 }

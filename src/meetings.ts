@@ -38,6 +38,14 @@ export interface MeetingCreateInput {
   projectId?: string;
   workspaceId?: string;
   participants?: MeetingParticipantInput[];
+  /** How long it ran; with `meetingDate` it gives the end the Daily worklog logs as time. */
+  durationSeconds?: number;
+  /**
+   * The meeting's id in the tool it came from, `provider:id` (e.g.
+   * `granola:<uuid>`). Creating the same id again returns the existing meeting
+   * with `alreadyImported: true` instead of a duplicate.
+   */
+  externalId?: string;
 }
 
 export interface MeetingUpdateInput {
@@ -49,6 +57,7 @@ export interface MeetingUpdateInput {
   transcription?: string;
   meetingDate?: Date | null;
   workspaceId?: string | null;
+  durationSeconds?: number | null;
 }
 
 /**

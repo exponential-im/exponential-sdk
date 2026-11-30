@@ -268,6 +268,8 @@ type MeetingCreateProcedureInput = {
   projectId?: string;
   workspaceId?: string;
   participants?: MeetingParticipantPersonInput[];
+  durationSeconds?: number;
+  externalId?: string;
 };
 
 type MeetingUpdateDetailsProcedureInput = {
@@ -278,6 +280,7 @@ type MeetingUpdateDetailsProcedureInput = {
   transcription?: string;
   workspaceId?: string | null;
   meetingDate?: Date | null;
+  durationSeconds?: number | null;
 };
 
 // ── Decisions (ADR-0060) ────────────────────────────────────────────────────
@@ -355,10 +358,11 @@ type TimeEntryCreateInput = {
   actionId: string;
   startedAt: Date;
   endedAt: Date;
-  source?: 'manual' | 'claude-desktop' | 'agent-run';
+  source?: 'manual' | 'claude-desktop' | 'agent-run' | 'meeting';
   status?: 'PROPOSED' | 'CONFIRMED';
   sourceRef?: string;
   note?: string;
+  placementConfidence?: 'high' | 'medium' | 'low';
 };
 
 export interface TrpcClient {
