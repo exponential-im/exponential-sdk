@@ -12,6 +12,9 @@ file existed are described in their pull requests.
   `<!-- database:<id> view:<viewId> -->`. New: `databases.views.add`,
   `databases.views.update`, `databases.views.remove`, `databases.views.reorder`,
   and `viewId` on `databases.listRows`.
+- Types: `NamedDatabaseView` (a stored view: settings plus `id`, `name`,
+  `layout`) and `DatabaseViewSettings`. `DatabaseView` is unchanged — still
+  the settings shape you can build and send.
 
 ### Deprecated — removed in the next release
 

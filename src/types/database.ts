@@ -116,11 +116,18 @@ export type ViewLayout = 'table' | 'board' | 'gallery';
  * (`<!-- database:<id> view:<viewId> -->`), and a marker without a view shows
  * the first. Deleting a view a block shows makes that block show the first.
  */
-export interface DatabaseView extends DatabaseViewSettings {
+export interface NamedDatabaseView extends DatabaseViewSettings {
   id: string;
   name: string;
   layout: ViewLayout;
 }
+
+/**
+ * A view's settings — the shape callers built and sent before named views.
+ * Kept constructible (no `id`/`name`/`layout`) so existing code compiles;
+ * same as {@link DatabaseViewSettings}. A stored view is a {@link NamedDatabaseView}.
+ */
+export type DatabaseView = DatabaseViewSettings;
 
 export interface Database {
   id: string;
@@ -130,12 +137,12 @@ export interface Database {
   name: string;
   properties: PropertyDef[];
   /** The named views, first one the default. */
-  views: DatabaseView[];
+  views: NamedDatabaseView[];
   /**
    * @deprecated The first of `views`, kept for one release after named views
    * shipped. Read `views[0]` instead.
    */
-  view: DatabaseView;
+  view: NamedDatabaseView;
   /** The id of the `title` property; its value is each row page's title. */
   titlePropertyId: string;
   /**

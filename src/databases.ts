@@ -6,8 +6,8 @@ import type {
   Database,
   DatabaseRow,
   DatabaseRowsPage,
-  DatabaseView,
   DatabaseViewSettings,
+  NamedDatabaseView,
   DeletedDatabase,
   PillColor,
   PropertyDef,
@@ -35,7 +35,7 @@ export interface ViewAddInput {
   id: string;
   name: string;
   /** Defaults to `table` (the only layout until board and gallery ship). */
-  layout?: DatabaseView['layout'];
+  layout?: NamedDatabaseView['layout'];
   /** Another view of this database to copy settings from. */
   copyFrom?: string;
   /** Settings laid over the copy (or over an empty table view). */
@@ -45,7 +45,7 @@ export interface ViewAddInput {
 /** Fields of one view to change; the rest keep their value. */
 export interface ViewPatch {
   name?: string;
-  layout?: DatabaseView['layout'];
+  layout?: NamedDatabaseView['layout'];
   /** `null` clears the sort. */
   sort?: DatabaseViewSettings['sort'] | null;
   filters?: DatabaseViewSettings['filters'];
@@ -62,12 +62,12 @@ export interface ViewUpdateInput {
 }
 
 export interface ViewUpdateResult {
-  view: DatabaseView;
+  view: NamedDatabaseView;
   database: Database;
 }
 
 export interface ViewAddResult {
-  view: DatabaseView;
+  view: NamedDatabaseView;
   /** The marker for a block showing this view: `<!-- database:<id> view:<viewId> -->`. */
   marker: string;
   database: Database;
@@ -289,7 +289,7 @@ export class DatabaseViewsApi {
 
   /** Rename one view or change its settings; fields left out keep their value. Other views are untouched. */
   async update(input: ViewUpdateInput): Promise<ViewUpdateResult> {
-    return await this.client.database.updateView.mutate(input as unknown as { id: string; viewId: string; patch: Record<string, unknown> }) as ViewUpdateResult;
+    return await this.client.database.updateView.mutate(input) as ViewUpdateResult;
   }
 
   /**

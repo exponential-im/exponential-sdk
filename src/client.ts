@@ -99,6 +99,17 @@ type DatabaseViewInput = {
   columnWidths?: Record<string, number>;
 };
 
+/** `database.updateView`'s patch as the server validates it: any subset; `sort: null` clears. */
+type DatabaseViewPatchInput = {
+  name?: string;
+  layout?: 'table' | 'board' | 'gallery';
+  sort?: { propertyId: string; direction: 'asc' | 'desc' } | null;
+  filters?: { propertyId: string; op: string; value?: unknown }[];
+  hiddenPropertyIds?: string[];
+  propertyOrder?: string[];
+  columnWidths?: Record<string, number>;
+};
+
 type ActionStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'DELETED' | 'DRAFT';
 type ActionKanbanStatus = 'BACKLOG' | 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'CANCELLED';
 type ActionPriority = 'Quick' | 'Scheduled' | '1st Priority' | '2nd Priority' | '3rd Priority' | '4th Priority' | '5th Priority' | 'Errand' | 'Remember' | 'Watch' | 'Someday Maybe';
@@ -821,7 +832,7 @@ export interface TrpcClient {
     removeProperty: { mutate: (input: { id: string; propertyId: string }) => Promise<unknown> };
     reorderProperties: { mutate: (input: { id: string; propertyIds: string[] }) => Promise<unknown> };
     addView: { mutate: (input: { id: string; name: string; layout?: string; copyFrom?: string; view?: Partial<DatabaseViewInput> }) => Promise<unknown> };
-    updateView: { mutate: (input: { id: string; viewId: string; patch: Record<string, unknown> }) => Promise<unknown> };
+    updateView: { mutate: (input: { id: string; viewId: string; patch: DatabaseViewPatchInput }) => Promise<unknown> };
     removeView: { mutate: (input: { id: string; viewId: string }) => Promise<unknown> };
     reorderViews: { mutate: (input: { id: string; viewIds: string[] }) => Promise<unknown> };
     listRows: { query: (input: { id: string; viewId?: string; view?: DatabaseViewInput; limit?: number; cursor?: string }) => Promise<unknown> };

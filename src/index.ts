@@ -449,6 +449,7 @@ export type {
   DatabaseFilter,
   DatabaseView,
   DatabaseViewSettings,
+  NamedDatabaseView,
   ViewLayout,
   Database,
   PropertyValue,

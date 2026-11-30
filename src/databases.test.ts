@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { DatabasesApi } from './databases.js';
 import type { TrpcClient } from './client.js';
+import type { DatabaseView, NamedDatabaseView } from './types/database.js';
 
 function makeClient() {
   const create = vi.fn().mockResolvedValue({ id: 'db1', marker: '<!-- database:db1 -->' });
@@ -200,5 +201,15 @@ describe('DatabasesApi — changing views', () => {
     expect(removeView).toHaveBeenCalledWith({ id: 'db1', viewId: 'v2' });
     await api.views.reorder('db1', ['v2', 'v1']);
     expect(reorderViews).toHaveBeenCalledWith({ id: 'db1', viewIds: ['v2', 'v1'] });
+  });
+});
+
+describe('DatabaseView stays constructible (no breaking change)', () => {
+  it('a settings-only DatabaseView literal still type-checks; a stored view is a NamedDatabaseView', () => {
+    const settings: DatabaseView = { filters: [], hiddenPropertyIds: [], propertyOrder: [] };
+    const named: NamedDatabaseView = { ...settings, id: 'v1', name: 'Table', layout: 'table' };
+    // A named view is usable wherever settings are expected.
+    const asSettings: DatabaseView = named;
+    expect(asSettings.propertyOrder).toEqual([]);
   });
 });
