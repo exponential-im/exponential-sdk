@@ -108,6 +108,7 @@ type DatabaseViewPatchInput = {
   hiddenPropertyIds?: string[];
   propertyOrder?: string[];
   columnWidths?: Record<string, number>;
+  totals?: Record<string, 'count' | 'sum' | 'avg' | 'min' | 'max'>;
 };
 
 type ActionStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'DELETED' | 'DRAFT';

@@ -134,7 +134,15 @@ export interface NamedDatabaseView extends DatabaseViewSettings {
   id: string;
   name: string;
   layout: ViewLayout;
+  /**
+   * Column totals by property id, over every row the view's filters match:
+   * `count` on any column; `sum`, `avg`, `min`, `max` on a number or formula.
+   */
+  totals?: Record<string, TotalFunction>;
 }
+
+/** A column total. */
+export type TotalFunction = 'count' | 'sum' | 'avg' | 'min' | 'max';
 
 /**
  * A view's settings — the shape callers built and sent before named views.
@@ -205,6 +213,11 @@ export interface DatabaseRowsPage {
   nextCursor: string | null;
   /** The visible property ids in view order. Rows still carry hidden values. */
   columns: string[];
+  /**
+   * The view's column totals by property id (when it has any), over every
+   * matching row — not just this page. Null when there is nothing to total.
+   */
+  totals?: Record<string, number | null>;
 }
 
 /**

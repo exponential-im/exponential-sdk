@@ -451,6 +451,7 @@ export type {
   DatabaseViewSettings,
   NamedDatabaseView,
   FormulaAst,
+  TotalFunction,
   ViewLayout,
   Database,
   PropertyValue,

@@ -8,6 +8,7 @@ import type {
   DatabaseRowsPage,
   DatabaseViewSettings,
   NamedDatabaseView,
+  TotalFunction,
   DeletedDatabase,
   PillColor,
   PropertyDef,
@@ -53,6 +54,8 @@ export interface ViewPatch {
   hiddenPropertyIds?: string[];
   propertyOrder?: string[];
   columnWidths?: Record<string, number>;
+  /** Column totals by property id; replaces the view's totals. `{}` clears them. */
+  totals?: Record<string, TotalFunction>;
 }
 
 export interface ViewUpdateInput {

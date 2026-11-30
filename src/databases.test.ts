@@ -221,3 +221,11 @@ describe('DatabasesApi — formulas', () => {
     expect(addProperty).toHaveBeenCalledWith({ id: 'db1', name: 'Total', type: 'formula', formula: 'prop("Price") * prop("Qty")' });
   });
 });
+
+describe('DatabasesApi — totals', () => {
+  it('views.update sends view totals', async () => {
+    const { client, updateView } = makeClient();
+    await new DatabasesApi(client).views.update({ id: 'db1', viewId: 'v1', patch: { totals: { ptotal: 'sum' } } });
+    expect(updateView).toHaveBeenCalledWith({ id: 'db1', viewId: 'v1', patch: { totals: { ptotal: 'sum' } } });
+  });
+});
