@@ -90,12 +90,24 @@ type ProjectCreateApiInput = {
   endDate?: Date | null;
 };
 
-/** `database.*` saved view as the server validates it (ADR-0078). */
+/** `database.*` view settings as the server validates them (ADR-0078, ADR-0089). */
 type DatabaseViewInput = {
   sort?: { propertyId: string; direction: 'asc' | 'desc' };
   filters: { propertyId: string; op: string; value?: unknown }[];
   hiddenPropertyIds: string[];
   propertyOrder: string[];
+  columnWidths?: Record<string, number>;
+};
+
+/** `database.updateView`'s patch as the server validates it: any subset; `sort: null` clears. */
+type DatabaseViewPatchInput = {
+  name?: string;
+  layout?: 'table' | 'board' | 'gallery';
+  sort?: { propertyId: string; direction: 'asc' | 'desc' } | null;
+  filters?: { propertyId: string; op: string; value?: unknown }[];
+  hiddenPropertyIds?: string[];
+  propertyOrder?: string[];
+  columnWidths?: Record<string, number>;
 };
 
 type ActionStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'DELETED' | 'DRAFT';
@@ -819,7 +831,11 @@ export interface TrpcClient {
     updateProperty: { mutate: (input: { id: string; propertyId: string; name?: string; description?: string | null; type?: string; options?: { id?: string; name: string; color?: string }[] }) => Promise<unknown> };
     removeProperty: { mutate: (input: { id: string; propertyId: string }) => Promise<unknown> };
     reorderProperties: { mutate: (input: { id: string; propertyIds: string[] }) => Promise<unknown> };
-    listRows: { query: (input: { id: string; view?: DatabaseViewInput; limit?: number; cursor?: string }) => Promise<unknown> };
+    addView: { mutate: (input: { id: string; name: string; layout?: string; copyFrom?: string; view?: Partial<DatabaseViewInput> }) => Promise<unknown> };
+    updateView: { mutate: (input: { id: string; viewId: string; patch: DatabaseViewPatchInput }) => Promise<unknown> };
+    removeView: { mutate: (input: { id: string; viewId: string }) => Promise<unknown> };
+    reorderViews: { mutate: (input: { id: string; viewIds: string[] }) => Promise<unknown> };
+    listRows: { query: (input: { id: string; viewId?: string; view?: DatabaseViewInput; limit?: number; cursor?: string }) => Promise<unknown> };
     createRow: { mutate: (input: { id: string; values?: Record<string, unknown>; note?: string }) => Promise<unknown> };
     updateRow: { mutate: (input: { rowId: string; values: Record<string, unknown>; note?: string }) => Promise<unknown> };
     deleteRow: { mutate: (input: { rowId: string }) => Promise<unknown> };

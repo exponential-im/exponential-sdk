@@ -1,6 +1,6 @@
 // Database types matching the Exponential API responses (ADR-0078).
 // A Database is a typed set of Rows inside a Page: a schema of Properties and
-// one saved table view, owned by the page that holds its block. Rows are pages
+// one or more named views (ADR-0089), owned by the page that holds its block. Rows are pages
 // (`KnowledgePage` with `databaseId`), so a row has a URL, a body, comments and
 // history of its own — and access, placement and publishing follow the holding
 // page.
@@ -96,14 +96,38 @@ export interface DatabaseFilter {
   value?: unknown;
 }
 
-/** The one table view saved on the block: sort, filters, hidden columns, column order. */
-export interface DatabaseView {
+/** What a view shows: sort, filters, hidden columns, column order and widths. */
+export interface DatabaseViewSettings {
   sort?: { propertyId: string; direction: 'asc' | 'desc' };
   filters: DatabaseFilter[];
   hiddenPropertyIds: string[];
   /** Column order by property id; properties missing here follow in definition order. */
   propertyOrder: string[];
+  /** Column widths in px by property id (table block only). */
+  columnWidths?: Record<string, number>;
 }
+
+/** A view's layout. Only `table` can be saved until board (V7) and gallery (V8) ship. */
+export type ViewLayout = 'table' | 'board' | 'gallery';
+
+/**
+ * One named view of a database (ADR-0089). A database has one or more; each
+ * block on the holding page shows one — the block's marker names it
+ * (`<!-- database:<id> view:<viewId> -->`), and a marker without a view shows
+ * the first. Deleting a view a block shows makes that block show the first.
+ */
+export interface NamedDatabaseView extends DatabaseViewSettings {
+  id: string;
+  name: string;
+  layout: ViewLayout;
+}
+
+/**
+ * A view's settings — the shape callers built and sent before named views.
+ * Kept constructible (no `id`/`name`/`layout`) so existing code compiles;
+ * same as {@link DatabaseViewSettings}. A stored view is a {@link NamedDatabaseView}.
+ */
+export type DatabaseView = DatabaseViewSettings;
 
 export interface Database {
   id: string;
@@ -112,7 +136,13 @@ export interface Database {
   workspaceId: string;
   name: string;
   properties: PropertyDef[];
-  view: DatabaseView;
+  /** The named views, first one the default. */
+  views: NamedDatabaseView[];
+  /**
+   * @deprecated The first of `views`, kept for one release after named views
+   * shipped. Read `views[0]` instead.
+   */
+  view: NamedDatabaseView;
   /** The id of the `title` property; its value is each row page's title. */
   titlePropertyId: string;
   /**
@@ -127,7 +157,7 @@ export interface Database {
   page: { id: string; title: string };
   /**
    * The marker line that stands for the block in the page's Markdown body:
-   * `<!-- database:<id> -->`. Append it to the body (through `pages.update`)
+   * `<!-- database:<id> -->` (showing the first view). Append it to the body (through `pages.update`)
    * to place a database you created; reads expand it into the table.
    */
   marker?: string;

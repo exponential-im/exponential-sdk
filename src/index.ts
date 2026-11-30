@@ -33,6 +33,7 @@ import { CyclesApi } from './cycles.js';
 import { AgentGuidanceApi } from './agentGuidance.js';
 import { PagesApi } from './pages.js';
 import { DatabasesApi } from './databases.js';
+export { DatabaseViewsApi } from './databases.js';
 import { ResourcesApi } from './resources.js';
 import { RequirementsApi } from './requirements.js';
 import { ScopesApi } from './scopes.js';
@@ -447,6 +448,9 @@ export type {
   FilterOp,
   DatabaseFilter,
   DatabaseView,
+  DatabaseViewSettings,
+  NamedDatabaseView,
+  ViewLayout,
   Database,
   PropertyValue,
   DatabaseRow,
@@ -464,6 +468,11 @@ export type {
 export type {
   DatabaseCreateInput,
   DatabaseUpdateInput,
+  ViewAddInput,
+  ViewAddResult,
+  ViewPatch,
+  ViewUpdateInput,
+  ViewUpdateResult,
   SelectOptionInput,
   AddablePropertyType,
   PropertyAddInput,

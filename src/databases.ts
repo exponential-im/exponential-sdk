@@ -6,7 +6,8 @@ import type {
   Database,
   DatabaseRow,
   DatabaseRowsPage,
-  DatabaseView,
+  DatabaseViewSettings,
+  NamedDatabaseView,
   DeletedDatabase,
   PillColor,
   PropertyDef,
@@ -22,8 +23,54 @@ export interface DatabaseCreateInput {
 export interface DatabaseUpdateInput {
   id: string;
   name?: string;
-  /** Replaces the saved view whole — send the full view, not a patch. */
-  view?: DatabaseView;
+  /**
+   * @deprecated Replaces the **first** view's settings whole. Kept for one
+   * release after named views; use `databases.views.update`.
+   */
+  view?: DatabaseViewSettings;
+}
+
+export interface ViewAddInput {
+  /** The database. */
+  id: string;
+  name: string;
+  /** Defaults to `table` (the only layout until board and gallery ship). */
+  layout?: NamedDatabaseView['layout'];
+  /** Another view of this database to copy settings from. */
+  copyFrom?: string;
+  /** Settings laid over the copy (or over an empty table view). */
+  view?: Partial<DatabaseViewSettings>;
+}
+
+/** Fields of one view to change; the rest keep their value. */
+export interface ViewPatch {
+  name?: string;
+  layout?: NamedDatabaseView['layout'];
+  /** `null` clears the sort. */
+  sort?: DatabaseViewSettings['sort'] | null;
+  filters?: DatabaseViewSettings['filters'];
+  hiddenPropertyIds?: string[];
+  propertyOrder?: string[];
+  columnWidths?: Record<string, number>;
+}
+
+export interface ViewUpdateInput {
+  /** The database. */
+  id: string;
+  viewId: string;
+  patch: ViewPatch;
+}
+
+export interface ViewUpdateResult {
+  view: NamedDatabaseView;
+  database: Database;
+}
+
+export interface ViewAddResult {
+  view: NamedDatabaseView;
+  /** The marker for a block showing this view: `<!-- database:<id> view:<viewId> -->`. */
+  marker: string;
+  database: Database;
 }
 
 /** A select option to add or keep. Pass `id` to rename or recolour an existing one. */
@@ -64,11 +111,13 @@ export interface PropertyUpdateInput {
 }
 
 export interface RowListOptions {
+  /** A named view to read through; absent (or deleted) reads the first view. */
+  viewId?: string;
   /**
-   * A whole view to read through instead of the saved one — for example a
-   * single filter. Every property it names must exist.
+   * Whole view settings to read through instead of any saved view — for
+   * example a single filter. Every property it names must exist.
    */
-  view?: DatabaseView;
+  view?: DatabaseViewSettings;
   /** Rows per page (1–200, server default 50). */
   limit?: number;
   /** `nextCursor` from the previous page. */
@@ -110,7 +159,12 @@ export interface DatabasePropertyResult {
  * Goal, Key result or Page (relations, V3) but never stands in for one.
  */
 export class DatabasesApi {
-  constructor(private client: TrpcClient) {}
+  /** Named views (ADR-0089): each block on the holding page shows one. */
+  readonly views: DatabaseViewsApi;
+
+  constructor(private client: TrpcClient) {
+    this.views = new DatabaseViewsApi(client);
+  }
 
   /**
    * Create a database on a page with a title property. Then put its
@@ -131,7 +185,7 @@ export class DatabasesApi {
     return await this.client.database.list.query({ pageId }) as Database[];
   }
 
-  /** Rename, or replace the saved view whole. */
+  /** Rename. (`view` still replaces the first view's settings for one release; prefer `views.update`.) */
   async update(input: DatabaseUpdateInput): Promise<Database> {
     return await this.client.database.update.mutate(input) as Database;
   }
@@ -165,7 +219,7 @@ export class DatabasesApi {
 
   // ── Rows ───────────────────────────────────────────────────────────────────
 
-  /** The rows through the saved view (or `options.view`), paged by cursor. */
+  /** The rows through a named view (`options.viewId`, else the first), or through `options.view`; paged by cursor. */
   async listRows(databaseId: string, options: RowListOptions = {}): Promise<DatabaseRowsPage> {
     return await this.client.database.listRows.query({ id: databaseId, ...options }) as DatabaseRowsPage;
   }
@@ -216,5 +270,38 @@ export class DatabasesApi {
     options: RowWriteOptions = {},
   ): Promise<CsvCommitResult> {
     return await this.client.database.commitCsv.mutate({ id: databaseId, csv, mapping, ...options }) as CsvCommitResult;
+  }
+}
+
+/**
+ * A database's named views. Show one on the holding page by putting its
+ * marker (`<!-- database:<id> view:<viewId> -->`) into the page body with
+ * `pages.update`; the same database can appear several times, each block
+ * showing a different view.
+ */
+export class DatabaseViewsApi {
+  constructor(private client: TrpcClient) {}
+
+  /** Add a named view, last. Returns it and the marker for a block that shows it. */
+  async add(input: ViewAddInput): Promise<ViewAddResult> {
+    return await this.client.database.addView.mutate(input) as ViewAddResult;
+  }
+
+  /** Rename one view or change its settings; fields left out keep their value. Other views are untouched. */
+  async update(input: ViewUpdateInput): Promise<ViewUpdateResult> {
+    return await this.client.database.updateView.mutate(input) as ViewUpdateResult;
+  }
+
+  /**
+   * Remove a view. A block showing it shows the first view from then on.
+   * The last view cannot be removed.
+   */
+  async remove(databaseId: string, viewId: string): Promise<Database> {
+    return await this.client.database.removeView.mutate({ id: databaseId, viewId }) as Database;
+  }
+
+  /** Set the view order; `viewIds` must name every view exactly once. The first is the default. */
+  async reorder(databaseId: string, viewIds: string[]): Promise<Database> {
+    return await this.client.database.reorderViews.mutate({ id: databaseId, viewIds }) as Database;
   }
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { DatabasesApi } from './databases.js';
 import type { TrpcClient } from './client.js';
+import type { DatabaseView, NamedDatabaseView } from './types/database.js';
 
 function makeClient() {
   const create = vi.fn().mockResolvedValue({ id: 'db1', marker: '<!-- database:db1 -->' });
@@ -18,6 +19,10 @@ function makeClient() {
   const commitCsv = vi.fn().mockResolvedValue({ created: [], skipped: [] });
   const updateRow = vi.fn().mockResolvedValue({ id: 'r1', values: {} });
   const deleteRow = vi.fn().mockResolvedValue({ id: 'r1', databaseId: 'db1' });
+  const updateView = vi.fn().mockResolvedValue({ view: { id: 'v2' }, database: { id: 'db1' } });
+  const removeView = vi.fn().mockResolvedValue({ id: 'db1' });
+  const reorderViews = vi.fn().mockResolvedValue({ id: 'db1' });
+  const addView = vi.fn().mockResolvedValue({ view: { id: 'v2' }, marker: '<!-- database:db1 view:v2 -->', database: { id: 'db1' } });
   const client = {
     database: {
       create: { mutate: create },
@@ -35,6 +40,10 @@ function makeClient() {
       commitCsv: { mutate: commitCsv },
       updateRow: { mutate: updateRow },
       deleteRow: { mutate: deleteRow },
+      addView: { mutate: addView },
+      updateView: { mutate: updateView },
+      removeView: { mutate: removeView },
+      reorderViews: { mutate: reorderViews },
     },
   } as unknown as TrpcClient;
   return {
@@ -54,6 +63,10 @@ function makeClient() {
     commitCsv,
     updateRow,
     deleteRow,
+    addView,
+    updateView,
+    removeView,
+    reorderViews,
   };
 }
 
@@ -149,5 +162,54 @@ describe('DatabasesApi — rows', () => {
     expect(previewCsv).toHaveBeenLastCalledWith({ id: 'db1', csv: 'Name\nA', mapping });
     await api.commitCsv('db1', 'Name\nA', mapping, { note: 'Q3 sheet' });
     expect(commitCsv).toHaveBeenCalledWith({ id: 'db1', csv: 'Name\nA', mapping, note: 'Q3 sheet' });
+  });
+});
+
+describe('DatabasesApi — named views', () => {
+  it('views.add sends the name, settings and copy source, and returns the marker naming the view', async () => {
+    const { client, addView } = makeClient();
+    const api = new DatabasesApi(client);
+    const result = await api.views.add({
+      id: 'db1',
+      name: 'Sinks',
+      copyFrom: 'v1',
+      view: { filters: [{ propertyId: 'Category', op: 'eq', value: 'Sink' }] },
+    });
+    expect(addView).toHaveBeenCalledWith({
+      id: 'db1',
+      name: 'Sinks',
+      copyFrom: 'v1',
+      view: { filters: [{ propertyId: 'Category', op: 'eq', value: 'Sink' }] },
+    });
+    expect(result.marker).toBe('<!-- database:db1 view:v2 -->');
+  });
+
+  it('listRows passes viewId through', async () => {
+    const { client, listRows } = makeClient();
+    await new DatabasesApi(client).listRows('db1', { viewId: 'v2', limit: 10 });
+    expect(listRows).toHaveBeenCalledWith({ id: 'db1', viewId: 'v2', limit: 10 });
+  });
+});
+
+describe('DatabasesApi — changing views', () => {
+  it('views.update sends the patch for one view; remove and reorder name the database and views', async () => {
+    const { client, updateView, removeView, reorderViews } = makeClient();
+    const api = new DatabasesApi(client);
+    await api.views.update({ id: 'db1', viewId: 'v2', patch: { name: 'Sinks', sort: null } });
+    expect(updateView).toHaveBeenCalledWith({ id: 'db1', viewId: 'v2', patch: { name: 'Sinks', sort: null } });
+    await api.views.remove('db1', 'v2');
+    expect(removeView).toHaveBeenCalledWith({ id: 'db1', viewId: 'v2' });
+    await api.views.reorder('db1', ['v2', 'v1']);
+    expect(reorderViews).toHaveBeenCalledWith({ id: 'db1', viewIds: ['v2', 'v1'] });
+  });
+});
+
+describe('DatabaseView stays constructible (no breaking change)', () => {
+  it('a settings-only DatabaseView literal still type-checks; a stored view is a NamedDatabaseView', () => {
+    const settings: DatabaseView = { filters: [], hiddenPropertyIds: [], propertyOrder: [] };
+    const named: NamedDatabaseView = { ...settings, id: 'v1', name: 'Table', layout: 'table' };
+    // A named view is usable wherever settings are expected.
+    const asSettings: DatabaseView = named;
+    expect(asSettings.propertyOrder).toEqual([]);
   });
 });
