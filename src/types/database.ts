@@ -18,7 +18,8 @@ export type PropertyType =
   | 'relation'
   | 'createdTime'
   | 'lastEditedTime'
-  | 'createdBy';
+  | 'createdBy'
+  | 'formula';
 
 /** Select-option colours are palette names, never hex. */
 export type PillColor =
@@ -71,7 +72,20 @@ export interface PropertyDef {
   options?: SelectOption[];
   /** `relation` only (written from V3). */
   relation?: RelationConfig;
+  /**
+   * `formula` only: a number computed from the row's number (or formula)
+   * properties. `text` is the formula with the properties' current names,
+   * e.g. `prop("Price") * prop("Qty")`; `expression` is the same by id.
+   */
+  formula?: { expression: FormulaAst; text?: string };
 }
+
+/** A parsed formula: numbers, property ids, unary minus and `+ - * /`. */
+export type FormulaAst =
+  | { kind: 'num'; value: number }
+  | { kind: 'prop'; id: string }
+  | { kind: 'neg'; arg: FormulaAst }
+  | { kind: 'bin'; op: '+' | '-' | '*' | '/'; left: FormulaAst; right: FormulaAst };
 
 export type FilterOp =
   | 'eq'
@@ -120,7 +134,15 @@ export interface NamedDatabaseView extends DatabaseViewSettings {
   id: string;
   name: string;
   layout: ViewLayout;
+  /**
+   * Column totals by property id, over every row the view's filters match:
+   * `count` on any column; `sum`, `avg`, `min`, `max` on a number or formula.
+   */
+  totals?: Record<string, TotalFunction>;
 }
+
+/** A column total. */
+export type TotalFunction = 'count' | 'sum' | 'avg' | 'min' | 'max';
 
 /**
  * A view's settings — the shape callers built and sent before named views.
@@ -191,6 +213,11 @@ export interface DatabaseRowsPage {
   nextCursor: string | null;
   /** The visible property ids in view order. Rows still carry hidden values. */
   columns: string[];
+  /**
+   * The view's column totals by property id (when it has any), over every
+   * matching row — not just this page. Null when there is nothing to total.
+   */
+  totals?: Record<string, number | null>;
 }
 
 /**

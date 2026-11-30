@@ -8,6 +8,7 @@ import type {
   DatabaseRowsPage,
   DatabaseViewSettings,
   NamedDatabaseView,
+  TotalFunction,
   DeletedDatabase,
   PillColor,
   PropertyDef,
@@ -53,6 +54,8 @@ export interface ViewPatch {
   hiddenPropertyIds?: string[];
   propertyOrder?: string[];
   columnWidths?: Record<string, number>;
+  /** Column totals by property id; replaces the view's totals. `{}` clears them. */
+  totals?: Record<string, TotalFunction>;
 }
 
 export interface ViewUpdateInput {
@@ -82,18 +85,33 @@ export interface SelectOptionInput {
   color?: PillColor;
 }
 
-/** Types a property can be added as or changed to: everything but `title` (one per database) and `relation` (V3). */
-export type AddablePropertyType = Exclude<PropertyType, 'title' | 'relation'>;
+/**
+ * Types a property can be changed to: everything but `title` (one per
+ * database), `relation` (V3) and `formula` (added with its formula, keeps its type).
+ */
+export type AddablePropertyType = Exclude<PropertyType, 'title' | 'relation' | 'formula'>;
 
-export interface PropertyAddInput {
+interface PropertyAddBase {
   /** The database. */
   id: string;
   name: string;
-  type: AddablePropertyType;
   description?: string;
   /** `select` / `multiSelect` only. */
   options?: SelectOptionInput[];
 }
+
+/** A property to add. A `formula` property must carry its formula; no other type takes one. */
+export type PropertyAddInput =
+  | (PropertyAddBase & { type: AddablePropertyType; formula?: undefined })
+  | (PropertyAddBase & {
+      type: 'formula';
+      /**
+       * Same-row arithmetic over number or formula properties, e.g.
+       * `prop("Price") * prop("Qty")`: numbers, `prop("Name")`, `+ - * /` and
+       * parentheses; nothing else. Values are computed when read and cannot be written.
+       */
+      formula: string;
+    });
 
 export interface PropertyUpdateInput {
   /** The database. */
@@ -109,6 +127,8 @@ export interface PropertyUpdateInput {
    * id, which then reads as its raw text). Options with an `id` keep it.
    */
   options?: SelectOptionInput[];
+  /** A formula property's new formula, e.g. `prop("Price") * prop("Qty")`. */
+  formula?: string;
 }
 
 export interface RowListOptions {
@@ -142,6 +162,13 @@ export interface RowWriteOptions {
 
 export interface DatabasePropertyResult {
   property: PropertyDef;
+  /** For a two-way relation: the column added to (or removed from) the other database. */
+  reverse?: { databaseId: string; property: PropertyDef } | null;
+  /**
+   * @deprecated Servers since the agent-API-parity release return only the
+   * changed property, so this can be absent at runtime; read the database
+   * with `get`. Typed as present until the next major (2.0.0).
+   */
   database: Database;
 }
 

@@ -213,3 +213,33 @@ describe('DatabaseView stays constructible (no breaking change)', () => {
     expect(asSettings.propertyOrder).toEqual([]);
   });
 });
+
+describe('DatabasesApi — formulas', () => {
+  it('addProperty sends a formula property with its text', async () => {
+    const { client, addProperty } = makeClient();
+    await new DatabasesApi(client).addProperty({ id: 'db1', name: 'Total', type: 'formula', formula: 'prop("Price") * prop("Qty")' });
+    expect(addProperty).toHaveBeenCalledWith({ id: 'db1', name: 'Total', type: 'formula', formula: 'prop("Price") * prop("Qty")' });
+  });
+});
+
+describe('DatabasesApi — totals', () => {
+  it('views.update sends view totals', async () => {
+    const { client, updateView } = makeClient();
+    await new DatabasesApi(client).views.update({ id: 'db1', viewId: 'v1', patch: { totals: { ptotal: 'sum' } } });
+    expect(updateView).toHaveBeenCalledWith({ id: 'db1', viewId: 'v1', patch: { totals: { ptotal: 'sum' } } });
+  });
+});
+
+describe('DatabasesApi — formula updates', () => {
+  it('updateProperty passes a new formula through', async () => {
+    const { client, updateProperty } = makeClient();
+    await new DatabasesApi(client).updateProperty({ id: 'db1', propertyId: 'Total', formula: 'prop("Price") + 1' });
+    expect(updateProperty).toHaveBeenCalledWith({ id: 'db1', propertyId: 'Total', formula: 'prop("Price") + 1' });
+  });
+
+  it('a formula property needs its formula at compile time', () => {
+    // @ts-expect-error — type 'formula' without formula is not a PropertyAddInput.
+    const missing: import('./databases.js').PropertyAddInput = { id: 'db1', name: 'Total', type: 'formula' };
+    expect(missing.type).toBe('formula');
+  });
+});
