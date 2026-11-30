@@ -3,6 +3,12 @@
 
 export interface KnowledgePage {
   id: string;
+  /**
+   * The page's full web link (`https://…/w/<workspaceSlug>/pages/<id>`), on
+   * every page the app returns from get, list, create and update. Hand it to
+   * a person to open the page.
+   */
+  url?: string | null;
   workspaceId: string;
   projectId: string | null;
   title: string;

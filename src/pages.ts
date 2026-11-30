@@ -165,6 +165,22 @@ export class PagesApi {
     return await this.client.page.update.mutate(input) as KnowledgePage;
   }
 
+  /**
+   * Store an image for a page and get its URL back; embed it in the body as
+   * `![alt](url)` with `update`. Send the file (`base64`, which may carry a
+   * `data:` URL prefix) or a public http(s) `url` for the app to fetch
+   * (never a private or loopback address; at most 3 redirects). PNG, JPEG,
+   * GIF or WebP (recognised by the bytes), up to 20 MB, kept in its original
+   * format. Large files go by `url`: a hosted app's request body caps near
+   * 4.5 MB.
+   */
+  async uploadImage(
+    pageId: string,
+    image: { base64: string; mimeType?: string } | { url: string },
+  ): Promise<{ url: string }> {
+    return await this.client.page.uploadImage.mutate({ id: pageId, ...image }) as { url: string };
+  }
+
   /** The page's revisions, newest first — who, when, why, size. Never the bodies. */
   async history(id: string, options: PageHistoryOptions = {}): Promise<PageHistory> {
     return await this.client.page.history.query({ id, ...options }) as PageHistory;

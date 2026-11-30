@@ -12,6 +12,7 @@ function makeApi(
 ) {
   const calls = {
     getAll: vi.fn().mockResolvedValue([]),
+    list: vi.fn().mockResolvedValue({ items: [], nextCursor: null }),
     getById: vi.fn().mockResolvedValue(current),
     create: vi.fn().mockResolvedValue({ id: 'p2' }),
     update: vi.fn().mockResolvedValue({ id: 'p1' }),
@@ -20,6 +21,7 @@ function makeApi(
   const client = {
     project: {
       getAll: { query: calls.getAll },
+      list: { query: calls.list },
       getById: { query: calls.getById },
       create: { mutate: calls.create },
       update: { mutate: calls.update },
@@ -39,6 +41,18 @@ describe('ProjectsApi reads', () => {
       workspaceId: 'ws1',
       include: undefined,
     });
+  });
+
+  it('passes a name search to getAll', async () => {
+    const { api, calls } = makeApi();
+    await api.list({ workspaceId: 'ws1', query: 'kitchen' });
+    expect(calls.getAll).toHaveBeenCalledWith({ workspaceId: 'ws1', include: undefined, query: 'kitchen' });
+  });
+
+  it('pages through project.list with query, limit and cursor', async () => {
+    const { api, calls } = makeApi();
+    await api.page({ workspaceId: 'ws1', query: 'kitchen', limit: 5, cursor: 'p9' });
+    expect(calls.list).toHaveBeenCalledWith({ workspaceId: 'ws1', query: 'kitchen', limit: 5, cursor: 'p9' });
   });
 
   it('gets one project by id, slug or compound slug-cuid', async () => {

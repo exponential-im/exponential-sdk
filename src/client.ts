@@ -15,6 +15,7 @@ import type {
 } from './positions.js';
 import type { TagEntityType } from './types/tag.js';
 import type { ActionQuickCreateInput } from './actions.js';
+import type { ProjectsPageOptions } from './projects.js';
 
 type ActionInput = {
   assigneeId?: string;
@@ -41,6 +42,7 @@ type ProjectInput = {
     actions?: boolean;
   };
   workspaceId?: string;
+  query?: string;
 };
 
 /**
@@ -468,6 +470,7 @@ export interface TrpcClient {
   };
   project: {
     getAll: { query: (input?: ProjectInput) => Promise<unknown[]> };
+    list: { query: (input?: ProjectsPageOptions) => Promise<unknown> };
     getById: { query: (input: { id: string }) => Promise<unknown> };
     create: { mutate: (input: ProjectCreateApiInput) => Promise<unknown> };
     update: { mutate: (input: ProjectUpdateApiInput) => Promise<unknown> };
@@ -815,7 +818,8 @@ export interface TrpcClient {
     get: { query: (input: { id: string; format?: 'full' | 'markdown' | 'outline'; section?: string }) => Promise<unknown> };
     search: { query: (input: { workspaceId: string; query: string; projectId?: string; limit?: number }) => Promise<unknown> };
     create: { mutate: (input: { workspaceId: string; projectId?: string | null; title?: string; body?: string; includeInSearch?: boolean; note?: string; source?: string | null; asOf?: Date | null }) => Promise<unknown> };
-    update: { mutate: (input: { id: string; title?: string; projectId?: string | null; includeInSearch?: boolean; body?: string; baseVersion?: number; note?: string; source?: string | null; asOf?: Date | null }) => Promise<unknown> };
+    update: { mutate: (input: { id: string; title?: string; projectId?: string | null; includeInSearch?: boolean; body?: string; baseVersion?: number; force?: boolean; note?: string; source?: string | null; asOf?: Date | null }) => Promise<unknown> };
+    uploadImage: { mutate: (input: { id: string; base64?: string; mimeType?: string; url?: string }) => Promise<unknown> };
     history: { query: (input: { id: string; limit?: number; cursor?: string }) => Promise<unknown> };
     revision: { query: (input: { id: string; revisionId: string }) => Promise<unknown> };
     diff: { query: (input: { id: string; revisionId: string; against?: string }) => Promise<unknown> };
@@ -827,7 +831,8 @@ export interface TrpcClient {
     list: { query: (input: { pageId: string }) => Promise<unknown[]> };
     update: { mutate: (input: { id: string; name?: string; view?: DatabaseViewInput }) => Promise<unknown> };
     delete: { mutate: (input: { id: string }) => Promise<unknown> };
-    addProperty: { mutate: (input: { id: string; name: string; type: string; description?: string; options?: { id?: string; name: string; color?: string }[] }) => Promise<unknown> };
+    addProperty: { mutate: (input: { id: string; name: string; type: string; description?: string; options?: { id?: string; name: string; color?: string }[]; relation?: { targetKind: string; targetDatabaseId?: string; many?: boolean } }) => Promise<unknown> };
+    searchTargets: { query: (input: { id: string; propertyId: string; query?: string; limit?: number }) => Promise<unknown> };
     updateProperty: { mutate: (input: { id: string; propertyId: string; name?: string; description?: string | null; type?: string; options?: { id?: string; name: string; color?: string }[] }) => Promise<unknown> };
     removeProperty: { mutate: (input: { id: string; propertyId: string }) => Promise<unknown> };
     reorderProperties: { mutate: (input: { id: string; propertyIds: string[] }) => Promise<unknown> };

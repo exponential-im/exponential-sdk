@@ -171,7 +171,14 @@ export type {
   ProjectStatus,
   ProjectsListOutput,
 } from './types/project.js';
-export type { ProjectCreateInput, ProjectUpdateInput, ProjectsListOptions } from './projects.js';
+export type {
+  ProjectCreateInput,
+  ProjectUpdateInput,
+  ProjectsListOptions,
+  ProjectsPageOptions,
+  ProjectsPage,
+  ProjectListItem,
+} from './projects.js';
 export type {
   Workspace,
   WorkspaceMember,
@@ -475,12 +482,15 @@ export type {
   ViewUpdateResult,
   SelectOptionInput,
   AddablePropertyType,
+  RelationInput,
+  RelationTargetResult,
   PropertyAddInput,
   PropertyUpdateInput,
   RowListOptions,
   RowValuesInput,
   RowWriteOptions,
   DatabasePropertyResult,
+  ReversePropertyResult,
 } from './databases.js';
 export type { Requirement, RequirementKind } from './types/requirement.js';
 export type {

@@ -9,9 +9,9 @@ function makeClient() {
   const list = vi.fn().mockResolvedValue([{ id: 'db1' }]);
   const update = vi.fn().mockResolvedValue({ id: 'db1' });
   const del = vi.fn().mockResolvedValue({ id: 'db1', rowCount: 2 });
-  const addProperty = vi.fn().mockResolvedValue({ property: { id: 'p1' }, database: { id: 'db1' } });
-  const updateProperty = vi.fn().mockResolvedValue({ property: { id: 'p1' }, database: { id: 'db1' } });
-  const removeProperty = vi.fn().mockResolvedValue({ id: 'db1' });
+  const addProperty = vi.fn().mockResolvedValue({ property: { id: 'p1' }, reverse: null });
+  const updateProperty = vi.fn().mockResolvedValue({ property: { id: 'p1' } });
+  const removeProperty = vi.fn().mockResolvedValue({ property: { id: 'p2' }, reverse: { databaseId: 'db2', property: { id: 'p9' } } });
   const reorderProperties = vi.fn().mockResolvedValue({ id: 'db1' });
   const listRows = vi.fn().mockResolvedValue({ rows: [], nextCursor: null, columns: [] });
   const createRow = vi.fn().mockResolvedValue({ id: 'r1', values: {} });
@@ -23,6 +23,7 @@ function makeClient() {
   const removeView = vi.fn().mockResolvedValue({ id: 'db1' });
   const reorderViews = vi.fn().mockResolvedValue({ id: 'db1' });
   const addView = vi.fn().mockResolvedValue({ view: { id: 'v2' }, marker: '<!-- database:db1 view:v2 -->', database: { id: 'db1' } });
+  const searchTargets = vi.fn().mockResolvedValue([{ kind: 'TICKET', id: 't1', title: 'Fix login' }]);
   const client = {
     database: {
       create: { mutate: create },
@@ -44,6 +45,7 @@ function makeClient() {
       updateView: { mutate: updateView },
       removeView: { mutate: removeView },
       reorderViews: { mutate: reorderViews },
+      searchTargets: { query: searchTargets },
     },
   } as unknown as TrpcClient;
   return {
@@ -67,6 +69,7 @@ function makeClient() {
     updateView,
     removeView,
     reorderViews,
+    searchTargets,
   };
 }
 
@@ -115,8 +118,11 @@ describe('DatabasesApi — properties', () => {
   it('removeProperty and reorderProperties take the database then the property ids', async () => {
     const m = makeClient();
     const api = new DatabasesApi(m.client);
-    await api.removeProperty('db1', 'p2');
+    const removed = await api.removeProperty('db1', 'p2');
     expect(m.removeProperty).toHaveBeenCalledWith({ id: 'db1', propertyId: 'p2' });
+    // Only the removed property and its reverse column come back.
+    expect(removed.property.id).toBe('p2');
+    expect(removed.reverse?.databaseId).toBe('db2');
     await api.reorderProperties('db1', ['p2', 'p1']);
     expect(m.reorderProperties).toHaveBeenCalledWith({ id: 'db1', propertyIds: ['p2', 'p1'] });
   });
@@ -211,5 +217,30 @@ describe('DatabaseView stays constructible (no breaking change)', () => {
     // A named view is usable wherever settings are expected.
     const asSettings: DatabaseView = named;
     expect(asSettings.propertyOrder).toEqual([]);
+  });
+});
+
+describe('DatabasesApi — relations', () => {
+  it('addProperty carries a relation target', async () => {
+    const m = makeClient();
+    await new DatabasesApi(m.client).addProperty({
+      id: 'db1',
+      name: 'Tickets',
+      type: 'relation',
+      relation: { targetKind: 'TICKET', many: true },
+    });
+    expect(m.addProperty).toHaveBeenCalledWith({
+      id: 'db1',
+      name: 'Tickets',
+      type: 'relation',
+      relation: { targetKind: 'TICKET', many: true },
+    });
+  });
+
+  it('searchTargets asks database.searchTargets for one relation property', async () => {
+    const m = makeClient();
+    const res = await new DatabasesApi(m.client).searchTargets('db1', 'Tickets', { query: 'login', limit: 5 });
+    expect(m.searchTargets).toHaveBeenCalledWith({ id: 'db1', propertyId: 'Tickets', query: 'login', limit: 5 });
+    expect(res[0]?.id).toBe('t1');
   });
 });
