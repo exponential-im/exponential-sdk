@@ -139,8 +139,8 @@ export interface Database {
   /** The named views, first one the default. */
   views: NamedDatabaseView[];
   /**
-   * @deprecated The first of `views`, kept for one release after named views
-   * shipped. Read `views[0]` instead.
+   * @deprecated The first of `views`, kept for callers from before named
+   * views. Read `views[0]` instead; removed in the next major (2.0.0).
    */
   view: NamedDatabaseView;
   /** The id of the `title` property; its value is each row page's title. */

@@ -24,8 +24,9 @@ export interface DatabaseUpdateInput {
   id: string;
   name?: string;
   /**
-   * @deprecated Replaces the **first** view's settings whole. Kept for one
-   * release after named views; use `databases.views.update`.
+   * @deprecated Replaces the **first** view's settings whole. Kept for
+   * callers from before named views; use `databases.views.update`. Removed in
+   * the next major (2.0.0).
    */
   view?: DatabaseViewSettings;
 }

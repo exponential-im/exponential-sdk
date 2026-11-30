@@ -16,12 +16,13 @@ file existed are described in their pull requests.
   `layout`) and `DatabaseViewSettings`. `DatabaseView` is unchanged — still
   the settings shape you can build and send.
 
-### Deprecated — removed in the next release
+### Deprecated
 
 - `Database.view`: now the first of `Database.views`. Read `views[0]`.
 - `databases.update({ view })`: now replaces the **first** view's settings.
   Use `databases.views.update`.
 
-Both stay for one release so callers built before named views keep working
-while the SDK, MCP server and app update one after another. The release after
-this one removes them.
+Both keep working so callers built before named views keep working while the
+SDK, MCP server and app update one after another. Removing them from the SDK
+is a breaking change, so it waits for the next major release (2.0.0). Move to
+`views` and `databases.views.update` now.
