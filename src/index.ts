@@ -490,6 +490,7 @@ export type {
   RowValuesInput,
   RowWriteOptions,
   DatabasePropertyResult,
+  ReversePropertyResult,
 } from './databases.js';
 export type { Requirement, RequirementKind } from './types/requirement.js';
 export type {

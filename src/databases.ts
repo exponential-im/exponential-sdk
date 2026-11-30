@@ -168,9 +168,21 @@ export interface RowWriteOptions {
   note?: string;
 }
 
+/** The reverse column a two-way relation added to (or took from) the other database. */
+export interface ReversePropertyResult {
+  databaseId: string;
+  property: PropertyDef;
+}
+
+/**
+ * What a property write returns: only the property it changed (and, for a
+ * relation to another database, the reverse column there). Read the whole
+ * database with `get` when you need it.
+ */
 export interface DatabasePropertyResult {
   property: PropertyDef;
-  database: Database;
+  /** Set by `addProperty` and `removeProperty` (null when there is no reverse column); absent from `updateProperty`. */
+  reverse?: ReversePropertyResult | null;
 }
 
 /**
@@ -254,9 +266,13 @@ export class DatabasesApi {
     }) as RelationTargetResult[];
   }
 
-  /** Remove a property (by id or name) from the schema and view. Never the title. */
-  async removeProperty(databaseId: string, propertyId: string): Promise<Database> {
-    return await this.client.database.removeProperty.mutate({ id: databaseId, propertyId }) as Database;
+  /**
+   * Remove a property (by id or name) from the schema and view. Never the
+   * title. Returns the removed property, and the reverse column that went
+   * with it for a two-way relation.
+   */
+  async removeProperty(databaseId: string, propertyId: string): Promise<DatabasePropertyResult> {
+    return await this.client.database.removeProperty.mutate({ id: databaseId, propertyId }) as DatabasePropertyResult;
   }
 
   /** Set the column order; `propertyIds` must name every property exactly once. */

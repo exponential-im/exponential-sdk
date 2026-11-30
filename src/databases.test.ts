@@ -9,9 +9,9 @@ function makeClient() {
   const list = vi.fn().mockResolvedValue([{ id: 'db1' }]);
   const update = vi.fn().mockResolvedValue({ id: 'db1' });
   const del = vi.fn().mockResolvedValue({ id: 'db1', rowCount: 2 });
-  const addProperty = vi.fn().mockResolvedValue({ property: { id: 'p1' }, database: { id: 'db1' } });
-  const updateProperty = vi.fn().mockResolvedValue({ property: { id: 'p1' }, database: { id: 'db1' } });
-  const removeProperty = vi.fn().mockResolvedValue({ id: 'db1' });
+  const addProperty = vi.fn().mockResolvedValue({ property: { id: 'p1' }, reverse: null });
+  const updateProperty = vi.fn().mockResolvedValue({ property: { id: 'p1' } });
+  const removeProperty = vi.fn().mockResolvedValue({ property: { id: 'p2' }, reverse: { databaseId: 'db2', property: { id: 'p9' } } });
   const reorderProperties = vi.fn().mockResolvedValue({ id: 'db1' });
   const listRows = vi.fn().mockResolvedValue({ rows: [], nextCursor: null, columns: [] });
   const createRow = vi.fn().mockResolvedValue({ id: 'r1', values: {} });
@@ -118,8 +118,11 @@ describe('DatabasesApi — properties', () => {
   it('removeProperty and reorderProperties take the database then the property ids', async () => {
     const m = makeClient();
     const api = new DatabasesApi(m.client);
-    await api.removeProperty('db1', 'p2');
+    const removed = await api.removeProperty('db1', 'p2');
     expect(m.removeProperty).toHaveBeenCalledWith({ id: 'db1', propertyId: 'p2' });
+    // Only the removed property and its reverse column come back.
+    expect(removed.property.id).toBe('p2');
+    expect(removed.reverse?.databaseId).toBe('db2');
     await api.reorderProperties('db1', ['p2', 'p1']);
     expect(m.reorderProperties).toHaveBeenCalledWith({ id: 'db1', propertyIds: ['p2', 'p1'] });
   });
