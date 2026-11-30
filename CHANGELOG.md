@@ -16,14 +16,14 @@ file existed are described in their pull requests.
   { totals } })`, and `DatabaseRowsPage.totals` over every matching row.
 - Types: `FormulaAst`, `TotalFunction`.
 
-### Changed
+### Deprecated
 
-- `DatabasePropertyResult.database` is optional and deprecated: since the
-  app's agent-API-parity release the server returns only the changed
-  property (and `reverse` for two-way relations). Read the database with
-  `get` when you need it.
+- `DatabasePropertyResult.database`: since the app's agent-API-parity
+  release the server returns only the changed property (and `reverse` for
+  two-way relations), so it can be absent at runtime. It stays typed as
+  present until the next major (2.0.0); read the database with `get`.
 
- — 2026-11-30
+## 1.46.0 — 2026-11-30
 
 ### Added
 

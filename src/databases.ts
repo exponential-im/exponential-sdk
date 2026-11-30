@@ -91,22 +91,27 @@ export interface SelectOptionInput {
  */
 export type AddablePropertyType = Exclude<PropertyType, 'title' | 'relation' | 'formula'>;
 
-export interface PropertyAddInput {
+interface PropertyAddBase {
   /** The database. */
   id: string;
   name: string;
-  type: AddablePropertyType | 'formula';
   description?: string;
   /** `select` / `multiSelect` only. */
   options?: SelectOptionInput[];
-  /**
-   * `formula` only (required for it): same-row arithmetic over number or
-   * formula properties, e.g. `prop("Price") * prop("Qty")`. Numbers,
-   * `prop("Name")`, `+ - * /` and parentheses; nothing else. Values are
-   * computed when read and cannot be written.
-   */
-  formula?: string;
 }
+
+/** A property to add. A `formula` property must carry its formula; no other type takes one. */
+export type PropertyAddInput =
+  | (PropertyAddBase & { type: AddablePropertyType; formula?: undefined })
+  | (PropertyAddBase & {
+      type: 'formula';
+      /**
+       * Same-row arithmetic over number or formula properties, e.g.
+       * `prop("Price") * prop("Qty")`: numbers, `prop("Name")`, `+ - * /` and
+       * parentheses; nothing else. Values are computed when read and cannot be written.
+       */
+      formula: string;
+    });
 
 export interface PropertyUpdateInput {
   /** The database. */
@@ -160,10 +165,11 @@ export interface DatabasePropertyResult {
   /** For a two-way relation: the column added to (or removed from) the other database. */
   reverse?: { databaseId: string; property: PropertyDef } | null;
   /**
-   * @deprecated No longer returned by the server (it returns only the changed
-   * property); read the database with `get` when you need it.
+   * @deprecated Servers since the agent-API-parity release return only the
+   * changed property, so this can be absent at runtime; read the database
+   * with `get`. Typed as present until the next major (2.0.0).
    */
-  database?: Database;
+  database: Database;
 }
 
 /**
