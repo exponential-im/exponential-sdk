@@ -598,6 +598,14 @@ export interface TrpcClient {
     resolve: { mutate: (input: { pageId: string; threadId: string }) => Promise<unknown> };
     unresolve: { mutate: (input: { pageId: string; threadId: string }) => Promise<unknown> };
   };
+  decisionComment: {
+    list: { query: (input: { workspaceId: string; decisionId: string }) => Promise<unknown[]> };
+    create: {
+      mutate: (input: { workspaceId: string; decisionId: string; body: string }) => Promise<unknown>;
+    };
+    update: { mutate: (input: { commentId: string; body: string }) => Promise<unknown> };
+    delete: { mutate: (input: { commentId: string }) => Promise<unknown> };
+  };
   /** Local-runner side of Agent runs (ADR-0067); agent-key principals only. */
   agentRun: {
     claim: { mutate: (input: { runnerId: string }) => Promise<unknown> };

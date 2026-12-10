@@ -9,6 +9,7 @@ import { ActionsApi } from './actions.js';
 import { ActionCommentsApi } from './actionComments.js';
 import { FeatureCommentsApi } from './featureComments.js';
 import { PageCommentsApi } from './pageComments.js';
+import { DecisionCommentsApi } from './decisionComments.js';
 import { GoalCommentsApi } from './goalComments.js';
 import { GoalsApi } from './goals.js';
 import { KeyResultsApi } from './keyResults.js';
@@ -48,6 +49,7 @@ export class ExponentialClient {
   actionComments: ActionCommentsApi;
   featureComments: FeatureCommentsApi;
   pageComments: PageCommentsApi;
+  decisionComments: DecisionCommentsApi;
   goalComments: GoalCommentsApi;
   goals: GoalsApi;
   /** Same instance as `goals.keyResults`. */
@@ -93,6 +95,7 @@ export class ExponentialClient {
     this.actionComments = new ActionCommentsApi(this.client);
     this.featureComments = new FeatureCommentsApi(this.client);
     this.pageComments = new PageCommentsApi(this.client);
+    this.decisionComments = new DecisionCommentsApi(this.client);
     this.goalComments = new GoalCommentsApi(this.client);
     this.keyResults = new KeyResultsApi(this.client);
     this.goals = new GoalsApi(this.client, this.keyResults);
@@ -218,6 +221,7 @@ export type {
   FeatureComment,
   PageComment,
   PageCommentCreated,
+  DecisionComment,
   GoalComment,
   CommentAuthor,
 } from './types/comment.js';
@@ -237,6 +241,11 @@ export type {
   PageCommentUpdateInput,
   PageCommentThreadInput,
 } from './pageComments.js';
+export type {
+  DecisionCommentListInput,
+  DecisionCommentCreateInput,
+  DecisionCommentUpdateInput,
+} from './decisionComments.js';
 export type {
   GoalCommentAddInput,
   GoalCommentUpdateInput,
