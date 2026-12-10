@@ -3,6 +3,17 @@
 Changes to `exponential-sdk` that callers need to act on. Releases before this
 file existed are described in their pull requests.
 
+## 1.48.0 — 2026-12-10
+
+### Added
+
+- **Decision comments**: `client.decisionComments.list|create|update|delete`,
+  a flat Markdown thread per Decision. `list` and `create` take
+  `{ workspaceId, decisionId }`, where `decisionId` is a row id or a label
+  (`D-0042`). Whoever can read a decision can comment; editing and deleting
+  are author-only. Type: `DecisionComment`. Needs an app release that has the
+  `decisionComment` router.
+
 ## 1.47.0 — 2026-11-30
 
 ### Added

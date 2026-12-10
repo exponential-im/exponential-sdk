@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { FeatureCommentsApi } from './featureComments.js';
 import { PageCommentsApi } from './pageComments.js';
+import { DecisionCommentsApi } from './decisionComments.js';
 import { GoalCommentsApi } from './goalComments.js';
 import { WorkspacesApi } from './workspaces.js';
 import { TicketsApi } from './tickets.js';
@@ -22,6 +23,10 @@ function makeClient() {
     pcDelete: vi.fn().mockResolvedValue({ success: true }),
     pcResolve: vi.fn().mockResolvedValue({ success: true }),
     pcUnresolve: vi.fn().mockResolvedValue({ success: true }),
+    dcList: vi.fn().mockResolvedValue([{ id: 'd1' }]),
+    dcCreate: vi.fn().mockResolvedValue({ id: 'd1' }),
+    dcUpdate: vi.fn().mockResolvedValue({ id: 'd1' }),
+    dcDelete: vi.fn().mockResolvedValue({ success: true }),
     gcList: vi.fn().mockResolvedValue([{ id: 'g1' }]),
     gcAdd: vi.fn().mockResolvedValue({ id: 'g1' }),
     gcUpdate: vi.fn().mockResolvedValue({ id: 'g1' }),
@@ -59,6 +64,12 @@ function makeClient() {
       delete: { mutate: fns.pcDelete },
       resolve: { mutate: fns.pcResolve },
       unresolve: { mutate: fns.pcUnresolve },
+    },
+    decisionComment: {
+      list: { query: fns.dcList },
+      create: { mutate: fns.dcCreate },
+      update: { mutate: fns.dcUpdate },
+      delete: { mutate: fns.dcDelete },
     },
     product: {
       featureComment: {
@@ -182,6 +193,42 @@ describe('PageCommentsApi', () => {
     expect(pcReply).toHaveBeenCalledWith({ parentId: 'p1', body: 'agreed' });
     expect(pcResolve).toHaveBeenCalledWith({ pageId: 'page1', threadId: 't1' });
     expect(pcUnresolve).toHaveBeenCalledWith({ pageId: 'page1', threadId: 't1' });
+  });
+});
+
+describe('DecisionCommentsApi', () => {
+  it('lists by workspace and decision, passing a D-label through', async () => {
+    const { client, dcList } = makeClient();
+    const result = await new DecisionCommentsApi(client).list({
+      workspaceId: 'ws1',
+      decisionId: 'D-0042',
+    });
+
+    expect(dcList).toHaveBeenCalledWith({ workspaceId: 'ws1', decisionId: 'D-0042' });
+    expect(result).toEqual([{ id: 'd1' }]);
+  });
+
+  it('creates with the mention body untouched', async () => {
+    const { client, dcCreate } = makeClient();
+    const body = 'Agreed? @[Andi Stanner](u1)';
+    await new DecisionCommentsApi(client).create({
+      workspaceId: 'ws1',
+      decisionId: 'dec1',
+      body,
+    });
+
+    expect(dcCreate).toHaveBeenCalledWith({ workspaceId: 'ws1', decisionId: 'dec1', body });
+  });
+
+  it('updates by comment id and wraps commentId for delete', async () => {
+    const { client, dcUpdate, dcDelete } = makeClient();
+    const api = new DecisionCommentsApi(client);
+    await api.update({ commentId: 'd1', body: 'edited' });
+    const result = await api.delete('d1');
+
+    expect(dcUpdate).toHaveBeenCalledWith({ commentId: 'd1', body: 'edited' });
+    expect(dcDelete).toHaveBeenCalledWith({ commentId: 'd1' });
+    expect(result).toEqual({ success: true });
   });
 });
 

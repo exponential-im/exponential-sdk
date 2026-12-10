@@ -80,6 +80,21 @@ export interface PageCommentCreated extends PageComment {
   };
 }
 
+/**
+ * Comments on a Decision: one flat thread, oldest first. `body` is Markdown.
+ * `decisionId` is always the row id, also when the call named the decision by
+ * its label.
+ */
+export interface DecisionComment {
+  id: string;
+  decisionId: string;
+  body: string;
+  createdById: string;
+  createdAt: Date;
+  updatedAt: Date;
+  createdBy: CommentAuthor;
+}
+
 /** Comments on a Goal/Objective. `content` is Markdown. */
 export interface GoalComment {
   id: string;
