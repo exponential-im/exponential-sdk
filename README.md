@@ -148,6 +148,26 @@ const projects = await client.projects.list({
 
 ---
 
+### Project updates
+
+A project update is a short posted status: where the project stands and what it waits on. The latest one heads the Status card on the project's Overview tab.
+
+```typescript
+// `projectId` is the project's cuid. Resolve a slug with projects.get().
+const project = await client.projects.get("my-project");
+
+await client.projectUpdates.add({
+  projectId: project.id,
+  content: "Waiting on the partner's written yes. Without it we do not submit.",
+  health: "at-risk", // "on-track" | "at-risk" | "off-track"
+});
+
+const updates = await client.projectUpdates.list(project.id, { limit: 5 }); // newest first
+await client.projectUpdates.delete(updates[0].id); // your own updates only
+```
+
+Reading needs view access to the project. Posting needs edit access.
+
 ### Actions
 
 Actions are the core work items in Exponential — tasks connected to outcomes that move the needle.

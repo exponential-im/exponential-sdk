@@ -72,3 +72,18 @@ export interface ProjectsListOutput {
   projects: ProjectOutput[];
   total: number;
 }
+
+export type ProjectUpdateHealth = 'on-track' | 'at-risk' | 'off-track';
+
+/** A posted status for one project — see `ProjectUpdatesApi`. */
+export interface ProjectUpdate {
+  id: string;
+  projectId: string;
+  authorId: string;
+  /** Markdown. */
+  content: string;
+  health: ProjectUpdateHealth;
+  createdAt: Date;
+  updatedAt: Date;
+  author: { id: string; name: string | null; image: string | null };
+}

@@ -14,6 +14,7 @@ import { GoalCommentsApi } from './goalComments.js';
 import { GoalsApi } from './goals.js';
 import { KeyResultsApi } from './keyResults.js';
 import { ProjectsApi } from './projects.js';
+import { ProjectUpdatesApi } from './projectUpdates.js';
 import { WorkspacesApi } from './workspaces.js';
 import { PositionsApi } from './positions.js';
 import { CeremoniesApi } from './ceremonies.js';
@@ -55,6 +56,7 @@ export class ExponentialClient {
   /** Same instance as `goals.keyResults`. */
   keyResults: KeyResultsApi;
   projects: ProjectsApi;
+  projectUpdates: ProjectUpdatesApi;
   workspaces: WorkspacesApi;
   /** Positions — a workspace's roles & responsibilities (ADR-0068). */
   positions: PositionsApi;
@@ -100,6 +102,7 @@ export class ExponentialClient {
     this.keyResults = new KeyResultsApi(this.client);
     this.goals = new GoalsApi(this.client, this.keyResults);
     this.projects = new ProjectsApi(this.client);
+    this.projectUpdates = new ProjectUpdatesApi(this.client);
     this.workspaces = new WorkspacesApi(this.client);
     this.positions = new PositionsApi(this.client);
     this.ceremonies = new CeremoniesApi(this.client);
@@ -172,9 +175,12 @@ export type {
   ProjectOutput,
   ProjectPriority,
   ProjectStatus,
+  ProjectUpdate,
+  ProjectUpdateHealth,
   ProjectsListOutput,
 } from './types/project.js';
 export type { ProjectCreateInput, ProjectUpdateInput, ProjectsListOptions } from './projects.js';
+export type { ProjectUpdateAddInput, ProjectUpdatesListOptions } from './projectUpdates.js';
 export type {
   Workspace,
   WorkspaceMember,

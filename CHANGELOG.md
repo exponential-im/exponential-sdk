@@ -3,6 +3,19 @@
 Changes to `exponential-sdk` that callers need to act on. Releases before this
 file existed are described in their pull requests.
 
+## 1.49.0 — 2026-12-10
+
+### Added
+
+- **Project updates**: `client.projectUpdates.list|add|delete`, the short
+  posted status shown at the top of the Status card on a project's Overview
+  tab. `add` takes `{ projectId, content, health }`, where `projectId` is the
+  project's cuid and `health` is `on-track`, `at-risk` or `off-track`.
+  Reading needs view access to the project, posting needs edit access, and
+  only the author deletes an update. Types: `ProjectUpdate`,
+  `ProjectUpdateHealth`. Needs an app release that has the `projectUpdate`
+  router.
+
 ## 1.48.0 — 2026-12-10
 
 ### Added

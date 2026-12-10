@@ -606,6 +606,17 @@ export interface TrpcClient {
     update: { mutate: (input: { commentId: string; body: string }) => Promise<unknown> };
     delete: { mutate: (input: { commentId: string }) => Promise<unknown> };
   };
+  projectUpdate: {
+    list: { query: (input: { projectId: string; limit?: number }) => Promise<unknown[]> };
+    add: {
+      mutate: (input: {
+        projectId: string;
+        content: string;
+        health: 'on-track' | 'at-risk' | 'off-track';
+      }) => Promise<unknown>;
+    };
+    delete: { mutate: (input: { updateId: string }) => Promise<unknown> };
+  };
   /** Local-runner side of Agent runs (ADR-0067); agent-key principals only. */
   agentRun: {
     claim: { mutate: (input: { runnerId: string }) => Promise<unknown> };
